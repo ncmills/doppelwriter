@@ -27,7 +27,7 @@ export const ALTERNATIVES: Alternative[] = [
     tagline: "Jasper does brand voice. DoppelWriter does YOUR voice.",
     reasons: [
       { title: "Personal voice, not brand guidelines", description: "Jasper's brand voice is a set of rules you define manually. DoppelWriter extracts your voice automatically from writing samples." },
-      { title: "75% cheaper", description: "DoppelWriter Pro is $19/month. Jasper starts at $49/month for similar features." },
+      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Jasper starts at $49/month." },
       { title: "Individual writers, not marketing teams", description: "Jasper is built for content teams producing marketing copy. DoppelWriter is for anyone who writes." },
       { title: "Famous writer voices included", description: "Write like any iconic author. Jasper doesn't offer this." },
     ],
@@ -54,7 +54,7 @@ export const ALTERNATIVES: Alternative[] = [
     reasons: [
       { title: "Personal voice vs brand templates", description: "Copy.ai uses templates and brand rules. DoppelWriter analyzes your actual writing to capture your unique voice." },
       { title: "Not just for marketing", description: "Copy.ai targets marketing teams. DoppelWriter works for emails, speeches, essays, blog posts — anything you write." },
-      { title: "More affordable", description: "DoppelWriter Pro is $19/month. Copy.ai starts at $49/month." },
+      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Copy.ai starts at $49/month." },
       { title: "Forensic voice analysis", description: "DoppelWriter examines 30+ dimensions of your writing. Copy.ai's brand voice is surface-level tone matching." },
     ],
     competitorPrice: "$49/mo",

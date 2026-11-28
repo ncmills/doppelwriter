@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: "How much does it cost?",
-    a: "The free plan gives you 20 uses per month, forever. No credit card required, no trial period, no bait-and-switch. If you need more, Pro is $19/month for 200 uses, unlimited voice profiles, and custom writer builds. Most people start free and upgrade when they realize how much time it saves.",
+    a: "DoppelWriter is free. Every account gets 20 edits a month, forever. No credit card required, no trial period, no bait-and-switch. Voices, custom voice builds and email import are free for everyone.",
   },
   {
     q: "Is my writing data safe?",
