@@ -21,12 +21,14 @@ export async function POST(request: NextRequest) {
 
   const db = sql();
 
-  // Idempotency: skip already-processed events
+  // Idempotency: skip already-processed events. The event is recorded only AFTER
+  // the work succeeds (launch audit 11), so a failed handler returns 500 and
+  // Stripe's retry runs the work again. The work itself is a plain plan set, so a
+  // rare concurrent duplicate delivery is harmless.
   const [existing] = await db`SELECT 1 FROM stripe_events WHERE event_id = ${event.id}`;
   if (existing) {
     return NextResponse.json({ received: true });
   }
-  await db`INSERT INTO stripe_events (event_id) VALUES (${event.id}) ON CONFLICT DO NOTHING`;
 
   try {
     if (event.type === "checkout.session.completed") {
@@ -55,6 +57,8 @@ export async function POST(request: NextRequest) {
         console.log(`Stripe: subscription deleted, downgraded user ${result[0]?.id || "unknown"} to free`);
       }
     }
+
+    await db`INSERT INTO stripe_events (event_id) VALUES (${event.id}) ON CONFLICT DO NOTHING`;
   } catch (err) {
     console.error("Stripe webhook DB error:", err);
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
