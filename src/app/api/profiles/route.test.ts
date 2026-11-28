@@ -102,3 +102,14 @@ describe("profiles analyze: voice build cap", () => {
   }
 });
 
+describe("profiles analyze: improve ownership (must-fix 5)", () => {
+  it("improving another user's profile returns 403 and touches nothing", async () => {
+    verifyProfileOwner.mockResolvedValue(false);
+    const { POST } = await import("./route");
+    const res = await POST(post({ action: "analyze", improveProfileId: 42 }) as never);
+    expect(res.status).toBe(403);
+    expect(verifyProfileOwner).toHaveBeenCalledWith("u1", 42);
+    expect(generateProfile).not.toHaveBeenCalled();
+    expect(claimUsage).not.toHaveBeenCalled();
+  });
+});

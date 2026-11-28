@@ -57,6 +57,16 @@ export async function verifyProfileAccess(userId: string, profileId: number): Pr
   return !!profile;
 }
 
+/** True only when the profile belongs to this user (curated profiles do not count). Used before any write to a profile. */
+export async function verifyProfileOwner(userId: string, profileId: number): Promise<boolean> {
+  const db = sql();
+  const [profile] = await db`
+    SELECT id FROM style_profiles
+    WHERE id = ${profileId} AND user_id = ${userId}
+  `;
+  return !!profile;
+}
+
 export interface ProfileLimitInfo {
   allowed: boolean;
   current: number;

@@ -4,7 +4,7 @@ import { getProfiles, analyzeAndCategorize, generateProfile } from "@/lib/style-
 import { getTotalWordCount } from "@/lib/ingest";
 import { sql } from "@/lib/db";
 import { trackServerEvent } from "@/lib/track";
-import { checkProfileLimit, checkRateLimit, checkUsage, claimUsage } from "@/lib/usage";
+import { checkProfileLimit, checkRateLimit, checkUsage, claimUsage, verifyProfileOwner } from "@/lib/usage";
 import { monthlyCapBody } from "@/lib/free-cap";
 
 export const maxDuration = 300;
@@ -38,6 +38,11 @@ export async function POST(request: NextRequest) {
   }
 
   if (action === "analyze") {
+    // Improving writes to an existing profile: only its owner may do that.
+    if (improveProfileId && !(await verifyProfileOwner(session.user.id, Number(improveProfileId)))) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
     // NO-PAID-TIERS-2: voices are unlimited for everyone (limit is Infinity); gate kept as a no-op guard. Improving an existing profile is allowed.
     if (!improveProfileId) {
       const limit = await checkProfileLimit(session.user.id);
