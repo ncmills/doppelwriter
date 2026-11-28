@@ -14,4 +14,11 @@ describe("drip emails sell no paid plan", () => {
   it("the 50% off Pro email is gone", () => {
     expect(SEQUENCES.map((s) => s.key)).not.toContain("day7_discount");
   });
+  it("the day-5 'almost out' email goes only to users who used 18 or more", () => {
+    const seq = SEQUENCES.find((s) => s.key === "day5_scarcity")!;
+    expect(seq.condition!({ used: 3, hasProfile: true })).toBe(false);
+    expect(seq.condition!({ used: 17, hasProfile: true })).toBe(false);
+    expect(seq.condition!({ used: 18, hasProfile: true })).toBe(true);
+    expect(seq.html("Sam", "sam@example.com")).toContain("at least 18");
+  });
 });

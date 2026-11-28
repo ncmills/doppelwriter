@@ -48,17 +48,18 @@ export const SEQUENCES: SequenceEmail[] = [
   {
     key: "day5_scarcity",
     dayOffset: 5,
-    subject: "2 free uses left this month",
+    subject: "You have used most of this month's free edits",
     html: (name, email) => wrap(`
       <h1 style="font-size: 22px; color: #1a1a1a;">You're almost out</h1>
       <p style="color: #444; line-height: 1.6;">
-        ${name ? `${name}, y` : "Y"}ou've used 18 of your 20 free monthly uses. DoppelWriter is free: your count resets on the 1st of next month.
+        ${name ? `${name}, y` : "Y"}ou've used at least 18 of this month's free edits. DoppelWriter is free: your count resets on the 1st of next month.
       </p>
       <a href="${BASE_URL}/write" style="display: inline-block; background: #d97706; color: white; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 20px 0;">
         Open the editor
       </a>
     `, email),
-    condition: (user) => user.used >= 3,
+    // S2: sent only when the copy is true (18 or more edits used this month).
+    condition: (user) => user.used >= 18,
   },
   // day7_discount (a 50% off Pro offer) removed: DoppelWriter has no paid plan (CONTROL NO-PAID-TIERS-2).
 ];
