@@ -2,7 +2,7 @@ import { monthlyCapBody } from "@/lib/free-cap";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { generateDraft } from "@/lib/generator";
-import { checkUsage, checkRateLimit, logUsage, verifyProfileAccess } from "@/lib/usage";
+import { checkUsage, checkRateLimit, claimUsage, verifyProfileAccess } from "@/lib/usage";
 import { trackServerEvent } from "@/lib/track";
 import { validateGenerateOptions } from "@/lib/generate-input";
 
@@ -63,6 +63,11 @@ export async function POST(request: NextRequest) {
     return new Response(JSON.stringify({ error: "Profile not found" }), { status: 403 });
   }
 
+  const slot = await claimUsage(session.user.id, "generate", usage);
+  if (!slot.ok) {
+    return new Response(JSON.stringify(monthlyCapBody(slot.used, usage.limit)), { status: 429 });
+  }
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -77,13 +82,16 @@ export async function POST(request: NextRequest) {
           hasOutput = true;
           controller.enqueue(encoder.encode(chunk));
         }
-        // Only log usage after successful generation
+        // Only successful work counts: commit the claimed slot, else give it back
         if (hasOutput) {
-          await logUsage(session.user!.id, "generate");
+          await slot.commit();
           trackServerEvent("generate", { profileId, wordCount: brief?.length }, session.user!.id);
+        } else {
+          await slot.release();
         }
         controller.close();
       } catch (err) {
+        await slot.release().catch(() => {});
         console.error("Generation stream error:", err);
         controller.enqueue(encoder.encode(`\n\n[ERROR: An error occurred. Please try again.]`));
         controller.close();
