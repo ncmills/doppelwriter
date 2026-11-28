@@ -33,7 +33,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
   const [showLimitModal, setShowLimitModal] = useState(false);
-  const [usageCount, setUsageCount] = useState(0);
+  const [usageCount, setUsageCount] = useState<number | null>(null);
   const [usageLimit, setUsageLimit] = useState(FREE_MONTHLY_EDIT_CAP);
   const [usageNudge, setUsageNudge] = useState("");
   const [shareUrl, setShareUrl] = useState("");
@@ -363,7 +363,7 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
     <div>
       {/* Monthly limit notice */}
       {showLimitModal && (
-        <LimitModal used={usageCount || usageLimit} limit={usageLimit} onClose={() => setShowLimitModal(false)} />
+        <LimitModal used={usageCount ?? usageLimit} limit={usageLimit} onClose={() => setShowLimitModal(false)} />
       )}
       {/* Share URL toast */}
       {shareUrl && (
