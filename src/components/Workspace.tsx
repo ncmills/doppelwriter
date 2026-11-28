@@ -8,6 +8,7 @@ const DiffView = dynamic(() => import("./DiffView"), { ssr: false });
 const RichEditor = dynamic(() => import("./RichEditor"), { ssr: false });
 const UpgradeModal = dynamic(() => import("./UpgradeModal"), { ssr: false });
 import { trackEvent, trackFirstGeneration, trackShare, trackEdit, trackGenerate, trackAcceptEdit, trackRevisionRequested, trackCopyOutput, trackDownloadOutput, trackUpgradeModalShown, trackResultShown } from "@/lib/analytics";
+import { WORD_COUNT_MIN, WORD_COUNT_MAX } from "@/lib/generate-input";
 
 interface DiffChunk { value: string; added?: boolean; removed?: boolean; }
 
@@ -62,6 +63,18 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
     if (res.status === 429) {
       setShowUpgradeModal(true);
       trackUpgradeModalShown();
+      setLoading(false);
+      return "";
+    }
+
+    if (!res.ok) {
+      // Any non-OK body is JSON {error}, never draft text: show it as an error, keep the draft pane clean.
+      let msg = "Something went wrong. Please try again.";
+      try {
+        const data = await res.json();
+        if (data && typeof data.error === "string" && data.error) msg = data.error;
+      } catch { /* non-JSON body: keep the generic message */ }
+      setError(msg);
       setLoading(false);
       return "";
     }
@@ -458,7 +471,7 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
             placeholder={mode === "edit" ? "Instructions (e.g., 'tighten it up', 'more confident')" : "Special instructions for the draft"}
             className="w-full px-3 py-2 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-fg)] placeholder-[var(--color-fg-muted)] focus:outline-none text-sm" />
           {mode === "generate" && (
-            <input type="number" value={wordCount} onChange={(e) => setWordCount(e.target.value)}
+            <input type="number" min={WORD_COUNT_MIN} max={WORD_COUNT_MAX} step={1} value={wordCount} onChange={(e) => setWordCount(e.target.value)}
               placeholder="Target word count (e.g., 500)"
               className="w-full px-3 py-2 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-fg)] placeholder-[var(--color-fg-muted)] focus:outline-none text-sm" />
           )}
@@ -545,7 +558,7 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
                 className="w-full min-h-[200px] sm:min-h-[300px] p-4 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-fg)] placeholder-[var(--color-fg-muted)] resize-none focus:outline-none leading-relaxed" />
               <div>
                 <label className="block text-xs font-medium text-[var(--color-fg-muted)] uppercase tracking-[0.15em] mb-2">Target word count</label>
-                <input type="number" value={wordCount} onChange={(e) => setWordCount(e.target.value)} placeholder="e.g., 500"
+                <input type="number" min={WORD_COUNT_MIN} max={WORD_COUNT_MAX} step={1} value={wordCount} onChange={(e) => setWordCount(e.target.value)} placeholder="e.g., 500"
                   className="w-full px-4 py-2 bg-[var(--color-surface)] border border-[var(--color-border)] text-[var(--color-fg)] placeholder-[var(--color-fg-muted)] focus:outline-none" />
               </div>
               <button onClick={handleGenerate} disabled={!brief || loading}
