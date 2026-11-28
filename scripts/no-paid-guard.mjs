@@ -33,6 +33,8 @@ for (const d of DIRS) {
     if (EXCLUDE.some((r) => r.test(rel))) continue;
     readFileSync(f, "utf8").split("\n").forEach((line, i) => {
       if (/no-paid-guard:\s*allow/.test(line)) return;
+      // Competitor facts in blog prose (their plan names/prices) are not DoppelWriter paid tiers.
+      if (rel.startsWith("content/") && /Grammarly|OpenAI|ChatGPT|Hemingway|MemoryLake/.test(line) && !/DoppelWriter/.test(line)) return;
       for (const [re, why] of RULES) {
         if (re.test(line)) { hits.push(`${rel}:${i + 1} ${why}: ${line.trim().slice(0, 120)}`); break; }
       }
