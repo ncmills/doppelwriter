@@ -10,6 +10,7 @@ describe("checkout route (NO-PAID-TIERS-2)", () => {
   });
   it("never imports Stripe", () => {
     const src = readFileSync(new URL("./route.ts", import.meta.url), "utf8");
-    expect(src).not.toMatch(/stripe"|getStripe/);
+    // Catches either quote style, a path import (@/lib/stripe), require(), and the getStripe helper.
+    expect(src).not.toMatch(/\bfrom\s+["'][^"']*stripe[^"']*["']|require\(\s*["'][^"']*stripe|import\(\s*["'][^"']*stripe|getStripe/i);
   });
 });
