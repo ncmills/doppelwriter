@@ -55,3 +55,40 @@ describe("initSchema DDL statements", () => {
     }
   });
 });
+
+// LAUNCH-FIX doppelwriter #22: the webhook looks users up by stripe_customer_id on
+// every event, and style-analyzer reads voice_corrections by user_id ordered by
+// created_at. Both need an index created by initSchema.
+describe("initSchema indexes (#22)", () => {
+  beforeEach(() => {
+    calls.length = 0;
+    vi.resetModules();
+  });
+
+  it("creates an index on users(stripe_customer_id)", async () => {
+    const { initSchema } = await import("./db");
+    await initSchema();
+    expect(
+      calls.some((s) => /CREATE INDEX IF NOT EXISTS \w+ ON users\s*\(\s*stripe_customer_id\s*\)/.test(s))
+    ).toBe(true);
+  });
+
+  it("creates an index on voice_corrections(user_id, created_at)", async () => {
+    const { initSchema } = await import("./db");
+    await initSchema();
+    expect(
+      calls.some((s) =>
+        /CREATE INDEX IF NOT EXISTS \w+ ON voice_corrections\s*\(\s*user_id\s*,\s*created_at\s*\)/.test(s)
+      )
+    ).toBe(true);
+  });
+
+  it("the indexes run after their tables are created", async () => {
+    const { initSchema } = await import("./db");
+    await initSchema();
+    const vcTable = calls.findIndex((s) => s.includes("CREATE TABLE IF NOT EXISTS voice_corrections"));
+    const vcIdx = calls.findIndex((s) => /ON voice_corrections\s*\(/.test(s));
+    expect(vcTable).toBeGreaterThanOrEqual(0);
+    expect(vcIdx).toBeGreaterThan(vcTable);
+  });
+});

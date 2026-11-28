@@ -163,6 +163,9 @@ export async function initSchema() {
   await db`CREATE INDEX IF NOT EXISTS idx_drafts_user_date ON drafts(user_id, updated_at)`;
   await db`CREATE INDEX IF NOT EXISTS idx_usage_user_date ON usage_log(user_id, created_at)`;
   await db`CREATE INDEX IF NOT EXISTS idx_verifications_token ON email_verifications(token)`;
+  // launch-readiness #22: webhook lookups by customer, corrections by user + date
+  await db`CREATE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id)`;
+  await db`CREATE INDEX IF NOT EXISTS idx_voice_corrections_user_date ON voice_corrections(user_id, created_at)`;
 
   await db`
     CREATE TABLE IF NOT EXISTS shared_drafts (
