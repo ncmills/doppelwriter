@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { buildOpenGraph } from "@/lib/og/metadata";
+import { sanitizeShareHtml } from "@/lib/sanitize-share";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -101,7 +102,7 @@ export default async function SharedDraftPage({ params }: Props) {
 
         <div
           className="prose prose-stone max-w-none leading-relaxed text-lg text-[var(--color-fg)] prose-headings:font-[family-name:var(--font-display)] prose-headings:text-[var(--color-fg)] prose-p:text-[var(--color-fg)] prose-a:text-[var(--color-brand)] prose-strong:text-[var(--color-fg)] prose-blockquote:border-l-2 prose-blockquote:border-[var(--color-brand)] prose-blockquote:font-[family-name:var(--font-display)] prose-blockquote:text-[var(--color-fg-muted)]"
-          dangerouslySetInnerHTML={{ __html: draft.content }}
+          dangerouslySetInnerHTML={{ __html: sanitizeShareHtml(draft.content) }}
         />
 
         {/* Watermark + CTAs */}

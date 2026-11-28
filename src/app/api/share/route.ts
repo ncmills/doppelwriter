@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { trackServerEvent } from "@/lib/track";
 import crypto from "crypto";
+import { sanitizeShareHtml } from "@/lib/sanitize-share";
 
 export async function POST(request: NextRequest) {
   const session = await auth();
@@ -18,7 +19,11 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
-  if (!content) {
+  if (!content || typeof content !== "string") {
+    return NextResponse.json({ error: "Content is required" }, { status: 400 });
+  }
+  content = sanitizeShareHtml(content);
+  if (!content.trim()) {
     return NextResponse.json({ error: "Content is required" }, { status: 400 });
   }
 
