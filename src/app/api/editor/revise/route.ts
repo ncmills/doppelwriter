@@ -1,7 +1,8 @@
+import { monthlyCapBody } from "@/lib/free-cap";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { reviseDraft } from "@/lib/editor";
-import { checkUsage, checkRateLimit, logUsage, verifyProfileAccess } from "@/lib/usage";
+import { checkUsage, checkRateLimit, claimUsage, verifyProfileAccess } from "@/lib/usage";
 
 export const maxDuration = 60;
 
@@ -28,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
   if (!usage.allowed) {
     return new Response(
-      JSON.stringify({ error: "Monthly limit reached. Upgrade to Pro.", upgrade: true }),
+      JSON.stringify(monthlyCapBody(usage.used, usage.limit)),
       { status: 429 }
     );
   }
@@ -51,6 +52,11 @@ export async function POST(request: NextRequest) {
     return new Response(JSON.stringify({ error: "Profile not found" }), { status: 403 });
   }
 
+  const slot = await claimUsage(session.user.id, "revise", usage);
+  if (!slot.ok) {
+    return new Response(JSON.stringify(monthlyCapBody(slot.used, usage.limit)), { status: 429 });
+  }
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -63,12 +69,15 @@ export async function POST(request: NextRequest) {
           hasOutput = true;
           controller.enqueue(encoder.encode(chunk));
         }
-        // Only log usage after successful generation
+        // Only successful work counts: commit the claimed slot, else give it back
         if (hasOutput) {
-          await logUsage(session.user!.id, "revise");
+          await slot.commit();
+        } else {
+          await slot.release();
         }
         controller.close();
       } catch (err) {
+        await slot.release().catch(() => {});
         console.error("Revision stream error:", err);
         controller.enqueue(encoder.encode(`\n\n[ERROR: An error occurred. Please try again.]`));
         controller.close();

@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { buildWriterProfile, buildCustomWriter } from "@/lib/writer-builder";
-import { checkUsage, checkRateLimit } from "@/lib/usage";
+import { checkRateLimit, checkUsage, claimUsage } from "@/lib/usage";
+import { monthlyCapBody } from "@/lib/free-cap";
 import { sql } from "@/lib/db";
 
 export const maxDuration = 120;
@@ -28,16 +29,18 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Writer name required" }, { status: 400 });
   }
 
-  // Custom writer builds (non-curated) require Pro
-  if (!isCurated) {
-    const usage = await checkUsage(session.user.id);
-    if (usage.plan !== "pro") {
-      return NextResponse.json(
-        { error: "Building custom voices requires the Pro plan. Upgrade to unlock this feature." },
-        { status: 403 }
-      );
-    }
+  // NO-PAID-TIERS-2: voice builds (custom and curated) are free for everyone, but each one
+  // spends model calls, so both branches check the monthly cap first.
+  const usage = await checkUsage(session.user.id);
+  if (!usage.allowed && usage.reason === "unverified") {
+    return NextResponse.json({ error: "Please verify your email to continue.", verify: true }, { status: 403 });
   }
+  if (!usage.allowed) {
+    return NextResponse.json(monthlyCapBody(usage.used, usage.limit), { status: 429 });
+  }
+  // Claim the slot atomically before either branch spends model calls; released on failure.
+  const slot = await claimUsage(session.user.id, `writer_build:${writerName.trim()}`, usage);
+  if (!slot.ok) return NextResponse.json(monthlyCapBody(slot.used, usage.limit), { status: 429 });
 
   // Log the request for analytics
   const db = sql();
@@ -52,6 +55,8 @@ export async function POST(request: NextRequest) {
       ? await buildWriterProfile(writerName, bio)
       : await buildCustomWriter(session.user.id, writerName, bio);
 
+    await slot.commit();
+
     // Mark as built
     await db`
       UPDATE writer_requests SET status = 'built' WHERE user_id = ${session.user.id} AND LOWER(writer_name) = LOWER(${writerName.trim()})
@@ -59,6 +64,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ profileId });
   } catch (err) {
+    await slot.release().catch(() => {});
     console.error("Writer build failed:", err);
     return NextResponse.json({ error: "Writer build failed" }, { status: 500 });
   }

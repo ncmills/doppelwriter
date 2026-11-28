@@ -78,12 +78,8 @@ export function trackRevisionRequested(): void {
 }
 
 // Conversion events
-export function trackUpgradeModalShown(): void {
-  trackEvent("upgrade_modal_shown");
-}
-
-export function trackUpgradeClicked(source: string): void {
-  trackEvent("upgrade_clicked", { source });
+export function trackLimitModalShown(): void {
+  trackEvent("limit_modal_shown");
 }
 
 export function trackCtaClicked(cta: string, page: string): void {

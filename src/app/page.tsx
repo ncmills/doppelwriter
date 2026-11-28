@@ -40,8 +40,8 @@ const offerings: { title: string; body: string; href: string; cta: string }[] = 
     cta: "See templates",
   },
   {
-    title: "Free & Pro",
-    body: "Start free, no card required. Upgrade to Pro at $19/mo when you need more drafts and capacity.",
+    title: "Free, with a monthly cap",
+    body: "Free for everyone, no card required: 20 edits a month, and the count resets on the 1st.",
     href: "/pricing",
     cta: "See pricing",
   },
@@ -87,8 +87,8 @@ const faqs = [
     a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. You can delete your data at any time from your settings.",
   },
   {
-    q: "What happens after the free trial?",
-    a: "DoppelWriter is free to use — no credit card required. You get monthly uses to edit and generate drafts. If you need more, there's an option to upgrade for additional capacity.",
+    q: "Is DoppelWriter free?",
+    a: "Yes. DoppelWriter is free, with no credit card and nothing to buy. Every account gets 20 edits a month, and your count resets on the 1st of each month.",
   },
 ];
 

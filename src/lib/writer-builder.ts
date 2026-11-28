@@ -158,9 +158,7 @@ export async function buildCustomWriter(
     await db`UPDATE style_profiles SET writer_category = ${category} WHERE id = ${profileId}`;
   }
 
-  await db`
-    INSERT INTO usage_log (user_id, action) VALUES (${userId}, ${"writer_build:" + writerName})
-  `;
+  // Usage is claimed by the caller (writers/build) before the build, not logged here.
 
   return profileId;
 }

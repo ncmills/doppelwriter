@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: "How much does it cost?",
-    a: "The free plan gives you 20 uses per month, forever. No credit card required, no trial period, no bait-and-switch. If you need more, Pro is $19/month for 200 uses, unlimited voice profiles, and custom writer builds. Most people start free and upgrade when they realize how much time it saves.",
+    a: "DoppelWriter is free. Every account gets 20 edits a month, forever. No credit card required, no trial period, no bait-and-switch. Voices, custom voice builds and email import are free for everyone.",
   },
   {
     q: "Is my writing data safe?",
@@ -233,7 +233,7 @@ export default function HowItWorksPage() {
             className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-4 transition-colors hover:border-[var(--color-fg)] block text-center"
           >
             <p className="font-medium text-sm mb-1">Pricing</p>
-            <p className="text-xs text-[var(--color-fg-muted)]">Free forever, Pro for $19/mo</p>
+            <p className="text-xs text-[var(--color-fg-muted)]">Free: 20 edits a month, resets on the 1st</p>
           </Link>
         </div>
       </section>

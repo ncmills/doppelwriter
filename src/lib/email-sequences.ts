@@ -48,39 +48,20 @@ export const SEQUENCES: SequenceEmail[] = [
   {
     key: "day5_scarcity",
     dayOffset: 5,
-    subject: "2 free uses left this month",
+    subject: "You have used most of this month's free edits",
     html: (name, email) => wrap(`
       <h1 style="font-size: 22px; color: #1a1a1a;">You're almost out</h1>
       <p style="color: #444; line-height: 1.6;">
-        ${name ? `${name}, y` : "Y"}ou've used 18 of your 20 free monthly uses. Upgrade to Pro for 200/month and never get blocked.
+        ${name ? `${name}, y` : "Y"}ou've used at least 18 of this month's free edits. DoppelWriter is free: your count resets on the 1st of next month.
       </p>
-      <a href="${BASE_URL}/pricing" style="display: inline-block; background: #d97706; color: white; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 20px 0;">
-        See Pro Plans
+      <a href="${BASE_URL}/write" style="display: inline-block; background: #d97706; color: white; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 20px 0;">
+        Open the editor
       </a>
     `, email),
-    condition: (user) => user.used >= 3,
+    // S2: sent only when the copy is true (18 or more edits used this month).
+    condition: (user) => user.used >= 18,
   },
-  {
-    key: "day7_discount",
-    dayOffset: 7,
-    subject: "50% off your first month of DoppelWriter Pro",
-    html: (name, email) => wrap(`
-      <h1 style="font-size: 22px; color: #1a1a1a;">Half off, just for you</h1>
-      <p style="color: #444; line-height: 1.6;">
-        ${name ? `${name}, w` : "W"}e want you writing. For the next 48 hours, get your first month of Pro for $9.50 (normally $19).
-      </p>
-      <ul style="color: #444; line-height: 1.8;">
-        <li>200 edits & generations per month</li>
-        <li>Unlimited voice profiles</li>
-        <li>Custom writer builds</li>
-        <li>Never blocked</li>
-      </ul>
-      <a href="${BASE_URL}/pricing?coupon=WELCOME50" style="display: inline-block; background: #d97706; color: white; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 20px 0;">
-        Upgrade for $9.50
-      </a>
-      <p style="color: #888; font-size: 13px;">Offer expires in 48 hours.</p>
-    `, email),
-  },
+  // day7_discount (a 50% off Pro offer) removed: DoppelWriter has no paid plan (CONTROL NO-PAID-TIERS-2).
 ];
 
 function wrap(body: string, email?: string): string {
