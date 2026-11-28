@@ -5,7 +5,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.argv[2] || process.cwd();
-const DIRS = ["src/app", "src/components", "src/lib", "content"];
+const DIRS = ["src/app", "src/components", "src/lib", "content", "public"];
 const EXCLUDE = [
   /\.test\.tsx?$/,
   // Allowed by the ruling: the billing portal, the Stripe webhook, the 410 checkout route,
@@ -27,6 +27,10 @@ const RULES = [
   [/\$(19|180|15)(\.00)?\b(?!\d)/, "plan price"],
   [/\/api\/stripe\/checkout/, "checkout call"],
   [/\bcheckout\b/i, "checkout element"],
+  // SN 63 must-fix 4: tier/plan language that implies a paid plan exists.
+  [/\bpaid[\s-]+(tiers?|plans?)\b/i, "paid tier"],
+  [/\bfree[\s-]+(tiers?|plans?)\b/i, "free tier/plan (implies a paid one)"],
+  [/\bplans?\b[^.\n]{0,40}\/pricing|\bpricing\b[^.\n]{0,40}\bplans?\b/i, "pricing plans"],
 ];
 // Exact phrases that legitimately contain a rule word. Each is removed from the line before
 // the RULES run, so anything else on the same line is still checked.
@@ -45,6 +49,9 @@ const ALLOW = [
   /\bMacBook Pro\b/g,
   /\bcall to action \(subscribe, leave a review\)/g,
   /\brecent upgrades\b/g,
+  // Competitor plans in blog prose, on lines that do not name the competitor:
+  /\bcustom styles work on the free tier; another says paid plans only\b/g, // match-my-writing-style: Claude's plans
+  /\bawkward for whole essays on the free plan\b/g, // which-tone-tools: QuillBot's free plan
 ];
 
 function walk(dir, out) {
@@ -53,7 +60,7 @@ function walk(dir, out) {
   for (const e of entries) {
     const p = join(dir, e);
     if (statSync(p).isDirectory()) walk(p, out);
-    else if (/\.(tsx|ts|mdx|md)$/.test(e)) out.push(p);
+    else if (/\.(tsx|ts|mdx|md|txt)$/.test(e)) out.push(p);
   }
   return out;
 }
