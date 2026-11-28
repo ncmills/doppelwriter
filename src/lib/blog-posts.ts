@@ -300,7 +300,7 @@ export const BLOG_POSTS: BlogPost[] = [
 <td>Yes (improves over time)</td>
 <td>Yes</td>
 <td>Yes</td>
-<td>Free / $15 mo</td>
+<td>Free (20 edits a month)</td>
 </tr>
 </tbody>
 </table>

@@ -5,13 +5,22 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 
 const root = process.argv[2] || process.cwd();
-const DIRS = ["src/app", "src/components", "content"];
-const EXCLUDE = [/^src\/app\/api\//, /\.test\.tsx?$/];
+const DIRS = ["src/app", "src/components", "src/lib", "content"];
+const EXCLUDE = [
+  /\.test\.tsx?$/,
+  // Allowed by the ruling: the billing portal, the Stripe webhook, the 410 checkout route,
+  // and the legacy plan table they read. None of these render to a visitor.
+  /^src\/app\/api\/stripe\/(portal|webhook|checkout)\/route\.ts$/,
+  /^src\/lib\/stripe\.ts$/,
+  /^src\/app\/api\/subscribe\/route\.ts$/, // free newsletter email-list signup
+  /^src\/app\/api\/analytics\/route\.ts$/, // internal admin metrics (counts legacy pro users)
+];
 const RULES = [
   [/\bupgrade/i, "Upgrade prompt"],
   [/\bfree[\s-]+trial/i, "free trial"],
   // "subscribe" but not "unsubscribe" (email-list opt-out copy is legitimate).
-  [/(^|[^\w-])(subscribe|subscription)/i, "subscribe/subscription"],
+  // "subscribers"/"subscribed" (a newsletter writer's audience) do not match.
+  [/(^|[^\w-])(subscribe|subscription)\b/i, "subscribe/subscription"],
   [/\bpremium\b/i, "premium tier"],
   [/\bunlimited\b/i, "unlimited tier"],
   [/(^|[^\w-])Pro(\s+plan|\s+users?|\s+subscription|\s+tier)?\s*(<|"|\)|\.|,|:|—|$)|\bDoppelWriter Pro\b|\bGo Pro\b/m, "Pro plan reference"],
@@ -30,6 +39,12 @@ const ALLOW = [
   /\bReaders subscribe to a \*person\*/g, // blog ai-clone-for-newsletter-writers: newsletter readers
   /\bnothing to subscribe to\b/g, // blog write-a-essay-for-me: states DoppelWriter is free
   /\bcan't upgrade the medium\b/g, // blog ai-break-up-text: figurative
+  // src/lib/use-cases.ts sample prompts and tips about the user's own subject matter:
+  /\bpremium wireless earbud\b/g,
+  /\bsubscription fatigue\b/g,
+  /\bMacBook Pro\b/g,
+  /\bcall to action \(subscribe, leave a review\)/g,
+  /\brecent upgrades\b/g,
 ];
 
 function walk(dir, out) {
@@ -51,7 +66,9 @@ for (const d of DIRS) {
     readFileSync(f, "utf8").split("\n").forEach((line, i) => {
       if (/no-paid-guard:\s*allow/.test(line)) return;
       // Competitor facts in blog prose (their plan names/prices) are not DoppelWriter paid tiers.
-      if (rel.startsWith("content/") && /Grammarly|OpenAI|ChatGPT|Hemingway|MemoryLake|QuillBot/.test(line) && !/DoppelWriter/.test(line)) return;
+      if ((rel.startsWith("content/") || rel.startsWith("src/lib/")) && /Grammarly|OpenAI|ChatGPT|Hemingway|MemoryLake|QuillBot/.test(line) && !/DoppelWriter/.test(line)) return;
+      // Code comments in .ts/.tsx never render.
+      if (/\.tsx?$/.test(rel) && /^\s*(\/\/|\*|\/\*)/.test(line)) return;
       const text = ALLOW.reduce((t, re) => t.replace(re, ""), line);
       for (const [re, why] of RULES) {
         if (re.test(text)) { hits.push(`${rel}:${i + 1} ${why}: ${line.trim().slice(0, 120)}`); break; }
