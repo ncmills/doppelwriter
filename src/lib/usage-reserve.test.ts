@@ -1,7 +1,8 @@
 // S4: the free monthly cap is check-and-record in one atomic step.
-// The double runs a transaction's statements with no await between them (what the
-// advisory lock gives in Postgres), and yields between separate queries, so a
-// count-then-insert implementation overruns here exactly as it does live.
+// The double models READ COMMITTED: a transaction's inserts stay invisible to other
+// transactions until it commits, and it yields between statements. Only
+// pg_advisory_xact_lock serialises transactions (a per-key mutex held to commit), so
+// dropping the lock (or a count-then-insert implementation) overruns here as it does live.
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 type Row = { id: number; user_id: string; action: string };
@@ -9,14 +10,17 @@ let rows: Row[] = [];
 let nextId = 1;
 
 type Q = { text: string; values: unknown[] };
-function run(q: Q): unknown[] {
+// Pending rows of an open transaction (visible only to that transaction).
+type Tx = { pending: Row[] };
+function visible(tx?: Tx): Row[] { return tx ? [...rows, ...tx.pending] : rows; }
+function run(q: Q, tx?: Tx): unknown[] {
   const t = q.text;
   if (/pg_advisory_xact_lock/i.test(t)) return [{}];
   if (/INSERT INTO usage_log[\s\S]*SELECT[\s\S]*WHERE \(SELECT COUNT/i.test(t)) {
     const [uid, action, uid2, limit] = q.values as [string, string, string, number];
-    if (rows.filter((r) => r.user_id === uid2).length >= limit) return [];
+    if (visible(tx).filter((r) => r.user_id === uid2).length >= limit) return [];
     const r = { id: nextId++, user_id: uid, action };
-    rows.push(r);
+    (tx ? tx.pending : rows).push(r);
     return [{ id: r.id }];
   }
   if (/INSERT INTO usage_log/i.test(t)) {
@@ -26,7 +30,7 @@ function run(q: Q): unknown[] {
   }
   if (/DELETE FROM usage_log/i.test(t)) { rows = rows.filter((r) => r.id !== q.values[0]); return []; }
   if (/SELECT COUNT/i.test(t)) {
-    const n = rows.filter((r) => r.user_id === q.values[0]).length;
+    const n = visible(tx).filter((r) => r.user_id === q.values[0]).length;
     return [{ used: n, n, cnt: n }];
   }
   return [];
@@ -41,8 +45,28 @@ vi.mock("./db", () => {
         new Promise((r) => setTimeout(r, 0)).then(() => run(q)).then(res, rej),
     });
   };
-  // One round trip, statements run back to back under the per-user lock.
-  tag.transaction = async (qs: Q[]) => { await new Promise((r) => setTimeout(r, 0)); return qs.map((q) => run(q)); };
+  // Advisory locks: key -> tail of the queue of holders. Held until commit.
+  const locks = new Map<string, Promise<void>>();
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  tag.transaction = async (qs: Q[]) => {
+    const tx: Tx = { pending: [] };
+    let unlock: (() => void) | undefined;
+    const out: unknown[][] = [];
+    for (const q of qs) {
+      await tick();
+      if (/pg_advisory_xact_lock/i.test(q.text)) {
+        const key = String(q.values[0]);
+        const prev = locks.get(key) ?? Promise.resolve();
+        const held = new Promise<void>((r) => { unlock = r; });
+        locks.set(key, prev.then(() => held));
+        await prev;
+      }
+      out.push(run(q, tx));
+    }
+    rows.push(...tx.pending); // commit
+    unlock?.();
+    return out;
+  };
   return { sql: () => tag };
 });
 
