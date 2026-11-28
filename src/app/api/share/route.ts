@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { sql } from "@/lib/db";
 import { trackServerEvent } from "@/lib/track";
+import { sanitizeShareHtml } from "@/lib/share-sanitize";
 import crypto from "crypto";
 
 export async function POST(request: NextRequest) {
@@ -18,9 +19,10 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
-  if (!content) {
+  if (!content || typeof content !== "string") {
     return NextResponse.json({ error: "Content is required" }, { status: 400 });
   }
+  content = sanitizeShareHtml(content);
 
   const slug = crypto.randomBytes(4).toString("hex"); // 8-char hex slug
 
