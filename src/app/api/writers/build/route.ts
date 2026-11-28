@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { buildWriterProfile, buildCustomWriter } from "@/lib/writer-builder";
 import { checkRateLimit, checkUsage } from "@/lib/usage";
-import { limitMessage } from "@/lib/free-cap";
+import { monthlyCapBody } from "@/lib/free-cap";
 import { sql } from "@/lib/db";
 
 export const maxDuration = 120;
@@ -36,7 +36,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Please verify your email to continue.", verify: true }, { status: 403 });
   }
   if (!usage.allowed) {
-    return NextResponse.json({ error: limitMessage(usage.used, usage.limit), monthlyLimit: true }, { status: 429 });
+    return NextResponse.json(monthlyCapBody(usage.used, usage.limit), { status: 429 });
   }
 
   // Log the request for analytics

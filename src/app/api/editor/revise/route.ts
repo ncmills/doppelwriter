@@ -1,4 +1,4 @@
-import { limitMessage } from "@/lib/free-cap";
+import { monthlyCapBody } from "@/lib/free-cap";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { reviseDraft } from "@/lib/editor";
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
   }
   if (!usage.allowed) {
     return new Response(
-      JSON.stringify({ error: limitMessage(usage.used, usage.limit) }),
+      JSON.stringify(monthlyCapBody(usage.used, usage.limit)),
       { status: 429 }
     );
   }

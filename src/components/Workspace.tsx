@@ -6,7 +6,7 @@ import StreamingOutput from "./StreamingOutput";
 
 const DiffView = dynamic(() => import("./DiffView"), { ssr: false });
 const RichEditor = dynamic(() => import("./RichEditor"), { ssr: false });
-import { FREE_MONTHLY_EDIT_CAP } from "@/lib/free-cap";
+import { FREE_MONTHLY_EDIT_CAP, parseMonthlyCap } from "@/lib/free-cap";
 const LimitModal = dynamic(() => import("./LimitModal"), { ssr: false });
 import { trackEvent, trackFirstGeneration, trackShare, trackEdit, trackGenerate, trackAcceptEdit, trackRevisionRequested, trackCopyOutput, trackDownloadOutput, trackLimitModalShown, trackResultShown } from "@/lib/analytics";
 
@@ -33,6 +33,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
   const [saved, setSaved] = useState(false);
   const [showLimitModal, setShowLimitModal] = useState(false);
   const [usageCount, setUsageCount] = useState(0);
+  const [usageLimit, setUsageLimit] = useState(FREE_MONTHLY_EDIT_CAP);
   const [usageNudge, setUsageNudge] = useState("");
   const [shareUrl, setShareUrl] = useState("");
   const [sharing, setSharing] = useState(false);
@@ -61,8 +62,17 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
     });
 
     if (res.status === 429) {
-      setShowLimitModal(true);
-      trackLimitModalShown();
+      // Only the monthly cap opens the limit modal; the per-minute rate limit shows its own message.
+      const data = await res.json().catch(() => null);
+      const cap = parseMonthlyCap(data);
+      if (cap) {
+        setUsageCount(cap.used);
+        setUsageLimit(cap.limit);
+        setShowLimitModal(true);
+        trackLimitModalShown();
+      } else {
+        setError(data?.error || "Too many requests. Please wait a moment.");
+      }
       setLoading(false);
       return "";
     }
@@ -85,6 +95,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
     fetch("/api/usage").then((r) => r.json()).then((data) => {
       if (data.plan === "free") {
         setUsageCount(data.used);
+        if (typeof data.limit === "number") setUsageLimit(data.limit);
         const remaining = data.limit - data.used;
         if (remaining <= 0) { setShowLimitModal(true); trackLimitModalShown(); }
         else setUsageNudge("");
@@ -339,7 +350,7 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
     <div>
       {/* Monthly limit notice */}
       {showLimitModal && (
-        <LimitModal used={usageCount || FREE_MONTHLY_EDIT_CAP} limit={FREE_MONTHLY_EDIT_CAP} onClose={() => setShowLimitModal(false)} />
+        <LimitModal used={usageCount || usageLimit} limit={usageLimit} onClose={() => setShowLimitModal(false)} />
       )}
       {/* Share URL toast */}
       {shareUrl && (
