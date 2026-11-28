@@ -32,6 +32,18 @@ describe("sequence copy", () => {
     expect(html).not.toContain("Watch the magic");
     expect(html.match(/\/write"/g)).toHaveLength(1);
   });
+  // SN VETO (PR 53): DoppelWriter is free (NO-PAID-TIERS-2). No drip sells Pro, quotes a price,
+  // links /pricing or says upgrade, in its subject or body.
+  it.each([3, 15, 18, 20])("no drip mentions Pro, a price, /pricing or upgrade (used=%i)", (used) => {
+    for (const s of SEQUENCES) {
+      const subj = typeof s.subject === "function" ? s.subject({ used }) : s.subject;
+      const text = subj + "\n" + s.html("x", "a@b.co", { used });
+      expect(text, s.key).not.toMatch(/\bPro\b/);
+      expect(text, s.key).not.toMatch(/\$\s?\d/);
+      expect(text, s.key).not.toMatch(/\/pricing/i);
+      expect(text, s.key).not.toMatch(/upgrade/i);
+    }
+  });
   it("every email carries a signed unsubscribe link", () => {
     for (const s of SEQUENCES) {
       const html = s.html("x", "a@b.co", { used: 15 });

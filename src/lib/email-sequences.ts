@@ -54,14 +54,14 @@ export const SEQUENCES: SequenceEmail[] = [
   {
     key: "day5_scarcity",
     dayOffset: 5,
-    subject: ({ used }) => `${used} of ${FREE_MONTHLY_LIMIT} free uses used this month`,
+    subject: ({ used }) => `${used} of ${FREE_MONTHLY_LIMIT} free edits used this month`,
     html: (name, email, ctx) => wrap(`
-      <h1 style="font-size: 22px; color: #1a1a1a;">You're getting close to your limit</h1>
+      <h1 style="font-size: 22px; color: #1a1a1a;">You're getting close to this month's limit</h1>
       <p style="color: #444; line-height: 1.6;">
-        ${name ? `${name}, y` : "Y"}ou've used ${ctx?.used ?? SCARCITY_MIN_USED} of your ${FREE_MONTHLY_LIMIT} free monthly uses. Upgrade to Pro for 200/month and never get blocked.
+        ${name ? `${name}, y` : "Y"}ou've used ${ctx?.used ?? SCARCITY_MIN_USED} of your ${FREE_MONTHLY_LIMIT} free edits this month. DoppelWriter is free, and your count resets on the 1st of next month.
       </p>
-      <a href="${BASE_URL}/pricing" style="display: inline-block; background: #d97706; color: white; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 20px 0;">
-        See Pro Plans
+      <a href="${BASE_URL}/write" style="display: inline-block; background: #d97706; color: white; padding: 12px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; margin: 20px 0;">
+        Open the editor
       </a>
     `, email),
     condition: (user) => user.used >= SCARCITY_MIN_USED,
