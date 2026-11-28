@@ -40,8 +40,8 @@ const offerings: { title: string; body: string; href: string; cta: string }[] = 
     cta: "See templates",
   },
   {
-    title: "Free & Pro",
-    body: "Start free, no card required. Upgrade to Pro at $19/mo when you need more drafts and capacity.",
+    title: "Free, with a monthly cap",
+    body: "Free for everyone, no card required: 20 edits a month, and the count resets on the 1st.",
     href: "/pricing",
     cta: "See pricing",
   },
