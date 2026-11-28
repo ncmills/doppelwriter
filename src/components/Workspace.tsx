@@ -8,7 +8,7 @@ const DiffView = dynamic(() => import("./DiffView"), { ssr: false });
 const RichEditor = dynamic(() => import("./RichEditor"), { ssr: false });
 import { FREE_MONTHLY_EDIT_CAP } from "@/lib/free-cap";
 const LimitModal = dynamic(() => import("./LimitModal"), { ssr: false });
-import { trackEvent, trackFirstGeneration, trackShare, trackEdit, trackGenerate, trackAcceptEdit, trackRevisionRequested, trackCopyOutput, trackDownloadOutput, trackUpgradeModalShown, trackResultShown } from "@/lib/analytics";
+import { trackEvent, trackFirstGeneration, trackShare, trackEdit, trackGenerate, trackAcceptEdit, trackRevisionRequested, trackCopyOutput, trackDownloadOutput, trackLimitModalShown, trackResultShown } from "@/lib/analytics";
 
 interface DiffChunk { value: string; added?: boolean; removed?: boolean; }
 
@@ -31,7 +31,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
   const [finalText, setFinalText] = useState("");
   const [copied, setCopied] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+  const [showLimitModal, setShowLimitModal] = useState(false);
   const [usageCount, setUsageCount] = useState(0);
   const [usageNudge, setUsageNudge] = useState("");
   const [shareUrl, setShareUrl] = useState("");
@@ -61,8 +61,8 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
     });
 
     if (res.status === 429) {
-      setShowUpgradeModal(true);
-      trackUpgradeModalShown();
+      setShowLimitModal(true);
+      trackLimitModalShown();
       setLoading(false);
       return "";
     }
@@ -86,7 +86,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
       if (data.plan === "free") {
         setUsageCount(data.used);
         const remaining = data.limit - data.used;
-        if (remaining <= 0) { setShowUpgradeModal(true); trackUpgradeModalShown(); }
+        if (remaining <= 0) { setShowLimitModal(true); trackLimitModalShown(); }
         else setUsageNudge("");
       }
       // Track first generation
@@ -338,8 +338,8 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
   return (
     <div>
       {/* Monthly limit notice */}
-      {showUpgradeModal && (
-        <LimitModal used={usageCount || FREE_MONTHLY_EDIT_CAP} limit={FREE_MONTHLY_EDIT_CAP} onClose={() => setShowUpgradeModal(false)} />
+      {showLimitModal && (
+        <LimitModal used={usageCount || FREE_MONTHLY_EDIT_CAP} limit={FREE_MONTHLY_EDIT_CAP} onClose={() => setShowLimitModal(false)} />
       )}
       {/* Share URL toast */}
       {shareUrl && (
