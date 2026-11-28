@@ -87,8 +87,8 @@ const faqs = [
     a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. You can delete your data at any time from your settings.",
   },
   {
-    q: "What happens after the free trial?",
-    a: "DoppelWriter is free to use — no credit card required. You get monthly uses to edit and generate drafts. If you need more, there's an option to upgrade for additional capacity.",
+    q: "Is DoppelWriter free?",
+    a: "Yes. DoppelWriter is free, with no credit card and nothing to buy. Every account gets 20 edits a month, and your count resets on the 1st of each month.",
   },
 ];
 
