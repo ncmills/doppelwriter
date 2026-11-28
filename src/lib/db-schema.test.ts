@@ -43,6 +43,14 @@ describe("initSchema DDL statements", () => {
     expect(hasPrimaryTaskAlter).toBe(true);
   });
 
+  it("indexes the hot lookups (launch audit 22)", async () => {
+    const { initSchema } = await import("./db");
+    await initSchema();
+    const has = (re: RegExp) => calls.some((sql) => re.test(sql));
+    expect(has(/CREATE INDEX IF NOT EXISTS \w+ ON users\(stripe_customer_id\)/)).toBe(true);
+    expect(has(/CREATE INDEX IF NOT EXISTS \w+ ON voice_corrections\(user_id, created_at\)/)).toBe(true);
+  });
+
   it("issues exactly one SQL statement per call (no multi-statement calls)", async () => {
     const { initSchema } = await import("./db");
     await initSchema();

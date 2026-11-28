@@ -163,6 +163,10 @@ export async function initSchema() {
   await db`CREATE INDEX IF NOT EXISTS idx_drafts_user_date ON drafts(user_id, updated_at)`;
   await db`CREATE INDEX IF NOT EXISTS idx_usage_user_date ON usage_log(user_id, created_at)`;
   await db`CREATE INDEX IF NOT EXISTS idx_verifications_token ON email_verifications(token)`;
+  // Launch audit 22: webhook looks users up by stripe_customer_id on every event;
+  // style-analyzer reads voice_corrections by user_id ordered by created_at.
+  await db`CREATE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id)`;
+  await db`CREATE INDEX IF NOT EXISTS idx_voice_corrections_user_date ON voice_corrections(user_id, created_at)`;
 
   await db`
     CREATE TABLE IF NOT EXISTS shared_drafts (
