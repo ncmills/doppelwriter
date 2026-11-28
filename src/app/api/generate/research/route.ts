@@ -1,8 +1,8 @@
-import { limitMessage } from "@/lib/free-cap";
+import { monthlyCapBody } from "@/lib/free-cap";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { research } from "@/lib/generator";
-import { checkUsage, checkRateLimit, logUsage } from "@/lib/usage";
+import { checkUsage, checkRateLimit, claimUsage } from "@/lib/usage";
 
 export const maxDuration = 60;
 
@@ -20,7 +20,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Please verify your email to start generating.", verify: true }, { status: 403 });
   }
   if (!usage.allowed) {
-    return NextResponse.json({ error: limitMessage(usage.used, usage.limit) }, { status: 403 });
+    // Same monthly-cap 429 as /api/generate, /api/editor, /api/editor/revise, /api/writers/build.
+    return NextResponse.json(monthlyCapBody(usage.used, usage.limit), { status: 429 });
   }
 
   let query: string;
@@ -32,7 +33,16 @@ export async function POST(request: NextRequest) {
   }
   if (!query) return NextResponse.json({ error: "Missing query" }, { status: 400 });
 
-  const result = await research(query);
-  await logUsage(session.user.id, "research");
+  const slot = await claimUsage(session.user.id, "research", usage);
+  if (!slot.ok) return NextResponse.json(monthlyCapBody(slot.used, usage.limit), { status: 429 });
+
+  let result: Awaited<ReturnType<typeof research>>;
+  try {
+    result = await research(query);
+  } catch (err) {
+    await slot.release().catch(() => {});
+    throw err;
+  }
+  await slot.commit();
   return NextResponse.json({ research: result });
 }
