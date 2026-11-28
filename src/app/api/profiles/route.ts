@@ -4,7 +4,8 @@ import { getProfiles, analyzeAndCategorize, generateProfile } from "@/lib/style-
 import { getTotalWordCount } from "@/lib/ingest";
 import { sql } from "@/lib/db";
 import { trackServerEvent } from "@/lib/track";
-import { checkProfileLimit } from "@/lib/usage";
+import { checkProfileLimit, checkRateLimit, checkUsage, claimUsage } from "@/lib/usage";
+import { monthlyCapBody } from "@/lib/free-cap";
 
 export const maxDuration = 300;
 
@@ -21,6 +22,11 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const rateLimit = await checkRateLimit(session.user.id);
+  if (!rateLimit.allowed) {
+    return NextResponse.json({ error: "Too many requests. Please wait a moment." }, { status: 429 });
+  }
 
   let action: string, improveProfileId: number | undefined;
   try {
@@ -60,6 +66,18 @@ export async function POST(request: NextRequest) {
         { status: 422 }
       );
     }
+    // A voice build (new or improved) spends several model calls, so it uses one slot
+    // of the free monthly cap, claimed atomically before the work and released on failure.
+    const usage = await checkUsage(session.user.id);
+    if (!usage.allowed && usage.reason === "unverified") {
+      return NextResponse.json({ error: "Please verify your email to continue.", verify: true }, { status: 403 });
+    }
+    if (!usage.allowed) {
+      return NextResponse.json(monthlyCapBody(usage.used, usage.limit), { status: 429 });
+    }
+    const slot = await claimUsage(session.user.id, "voice_build", usage);
+    if (!slot.ok) return NextResponse.json(monthlyCapBody(slot.used, usage.limit), { status: 429 });
+
     try {
       if (improveProfileId) {
         // Improving an existing profile: link new samples to it, then regenerate
@@ -73,6 +91,7 @@ export async function POST(request: NextRequest) {
         await generateProfile(Number(improveProfileId));
         // Purge raw samples after rebuilding
         await db`DELETE FROM writing_samples WHERE user_id = ${session.user.id}`;
+        await slot.commit();
         return NextResponse.json({ profileIds: [Number(improveProfileId)] });
       }
 
@@ -80,8 +99,12 @@ export async function POST(request: NextRequest) {
       if (result.profileIds?.[0]) {
         trackServerEvent("profile_created", { profileId: result.profileIds[0], name: "personal" }, session.user.id);
       }
+      // Only work that produced a profile counts.
+      if (result.profileIds?.length) await slot.commit();
+      else await slot.release().catch(() => {});
       return NextResponse.json(result);
     } catch (err) {
+      await slot.release().catch(() => {});
       console.error("Profile analysis failed:", err);
       const message = err instanceof Error ? err.message : "Unknown error";
       return NextResponse.json(
