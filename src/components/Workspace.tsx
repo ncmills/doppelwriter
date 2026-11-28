@@ -6,7 +6,8 @@ import StreamingOutput from "./StreamingOutput";
 
 const DiffView = dynamic(() => import("./DiffView"), { ssr: false });
 const RichEditor = dynamic(() => import("./RichEditor"), { ssr: false });
-const UpgradeModal = dynamic(() => import("./UpgradeModal"), { ssr: false });
+import { FREE_MONTHLY_EDIT_CAP } from "@/lib/free-cap";
+const LimitModal = dynamic(() => import("./LimitModal"), { ssr: false });
 import { trackEvent, trackFirstGeneration, trackShare, trackEdit, trackGenerate, trackAcceptEdit, trackRevisionRequested, trackCopyOutput, trackDownloadOutput, trackUpgradeModalShown, trackResultShown } from "@/lib/analytics";
 
 interface DiffChunk { value: string; added?: boolean; removed?: boolean; }
@@ -336,9 +337,9 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
 
   return (
     <div>
-      {/* Upgrade Modal */}
+      {/* Monthly limit notice */}
       {showUpgradeModal && (
-        <UpgradeModal used={usageCount || 5} onClose={() => setShowUpgradeModal(false)} />
+        <LimitModal used={usageCount || FREE_MONTHLY_EDIT_CAP} limit={FREE_MONTHLY_EDIT_CAP} onClose={() => setShowUpgradeModal(false)} />
       )}
       {/* Share URL toast */}
       {shareUrl && (

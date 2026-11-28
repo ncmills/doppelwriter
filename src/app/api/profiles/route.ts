@@ -32,7 +32,7 @@ export async function POST(request: NextRequest) {
   }
 
   if (action === "analyze") {
-    // Gate: Free tier is capped at 1 personal profile. Improving an existing profile is allowed.
+    // NO-PAID-TIERS-2: voices are unlimited for everyone (limit is Infinity); gate kept as a no-op guard. Improving an existing profile is allowed.
     if (!improveProfileId) {
       const limit = await checkProfileLimit(session.user.id);
       if (!limit.allowed) {
@@ -44,7 +44,6 @@ export async function POST(request: NextRequest) {
         return NextResponse.json(
           {
             error: "profile_limit_reached",
-            upgrade: true,
             current: limit.current,
             limit: limit.limit,
             plan: limit.plan,

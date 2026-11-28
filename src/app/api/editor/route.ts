@@ -1,3 +1,4 @@
+import { limitMessage } from "@/lib/free-cap";
 import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { editDraft } from "@/lib/editor";
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest) {
   }
   if (!usage.allowed) {
     return new Response(
-      JSON.stringify({ error: "You've hit your monthly limit. Upgrade to Pro for 200 uses/month.", upgrade: true }),
+      JSON.stringify({ error: limitMessage(usage.used, usage.limit) }),
       { status: 429, headers: { "Content-Type": "application/json" } }
     );
   }

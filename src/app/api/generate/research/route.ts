@@ -1,3 +1,4 @@
+import { limitMessage } from "@/lib/free-cap";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { research } from "@/lib/generator";
@@ -19,7 +20,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Please verify your email to start generating.", verify: true }, { status: 403 });
   }
   if (!usage.allowed) {
-    return NextResponse.json({ error: "Monthly limit reached. Upgrade to Pro.", upgrade: true }, { status: 403 });
+    return NextResponse.json({ error: limitMessage(usage.used, usage.limit) }, { status: 403 });
   }
 
   let query: string;

@@ -1,5 +1,6 @@
 import { sql } from "./db";
 import { PLANS, type PlanKey } from "./stripe";
+import { isUnderCap } from "./free-cap";
 
 export interface UsageInfo {
   allowed: boolean;
@@ -34,7 +35,7 @@ export async function checkUsage(userId: string): Promise<UsageInfo> {
   }
 
   if (plan === "free") {
-    return { allowed: used < limit, throttled: false, used, limit, plan, reason: used < limit ? undefined : "limit" };
+    return { allowed: isUnderCap(used, limit), throttled: false, used, limit, plan, reason: used < limit ? undefined : "limit" };
   }
 
   return {
