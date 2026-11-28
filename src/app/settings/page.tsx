@@ -3,9 +3,10 @@
 import { useSession } from "next-auth/react";
 import Nav from "@/components/Nav";
 import { useEffect, useState } from "react";
+import { hasExistingSubscription } from "@/lib/settings-billing";
 
 export default function SettingsPage() {
-  const { data: session, update: updateSession } = useSession();
+  const { data: session } = useSession();
   const [usage, setUsage] = useState<{
     used: number;
     limit: number;
@@ -15,7 +16,6 @@ export default function SettingsPage() {
   const [stripeError, setStripeError] = useState("");
   const [referral, setReferral] = useState<{ code: string; count: number; bonus: number } | null>(null);
   const [refCopied, setRefCopied] = useState(false);
-  const [upgraded, setUpgraded] = useState(false);
 
   useEffect(() => {
     fetch("/api/usage").then((r) => r.json()).then(setUsage);
@@ -24,31 +24,7 @@ export default function SettingsPage() {
     }).catch(() => {});
   }, []);
 
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("upgraded") === "true") {
-      setUpgraded(true);
-      updateSession();
-      window.history.replaceState({}, "", "/settings");
-    }
-  }, [updateSession]);
-
   const plan = (session?.user as Record<string, unknown>)?.plan as string;
-
-  const handleUpgrade = async () => {
-    setStripeError("");
-    try {
-      const res = await fetch("/api/stripe/checkout", { method: "POST" });
-      if (!res.ok) {
-        setStripeError("Something went wrong. Please try again.");
-        return;
-      }
-      const { url } = await res.json();
-      if (url) window.location.href = url;
-    } catch {
-      setStripeError("Connection error. Please try again.");
-    }
-  };
 
   const handleManage = async () => {
     setStripeError("");
@@ -70,13 +46,6 @@ export default function SettingsPage() {
       <Nav />
       <main className="max-w-3xl mx-auto px-6 py-8">
         <h1 className="text-2xl font-bold mb-8 font-[family-name:var(--font-display)]">Settings</h1>
-
-        {upgraded && (
-          <div className="mb-6 p-4 bg-green-900/20 border border-green-700/40 rounded-[2px] flex items-center justify-between">
-            <span className="text-green-700 text-sm font-medium">You&apos;re on Pro! Your account has been upgraded.</span>
-            <button onClick={() => setUpgraded(false)} className="text-green-700 hover:text-green-900 text-xs ml-4">Dismiss</button>
-          </div>
-        )}
 
         <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-6 mb-6">
           <h2 className="text-lg font-semibold mb-4 font-[family-name:var(--font-display)]">Account</h2>
@@ -117,10 +86,11 @@ export default function SettingsPage() {
               </>
             )}
           </div>
-          {plan === "pro" && (
+          {hasExistingSubscription(plan) && (
             <div className="mt-5">
+              <p className="text-xs text-[var(--color-fg-muted)] mb-2">Manage or cancel your existing subscription.</p>
               <button onClick={handleManage} className="px-4 py-2 bg-[var(--color-surface-raised)] border border-[var(--color-border)] hover:border-[var(--color-fg)] rounded-[2px] text-sm transition-colors">
-                Manage Subscription
+                Manage or cancel subscription
               </button>
               {stripeError && (
                 <p className="text-red-700 text-xs mt-2">{stripeError}</p>

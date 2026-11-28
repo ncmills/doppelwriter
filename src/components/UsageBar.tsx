@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import UpgradeModal from "./UpgradeModal";
+import LimitModal from "./LimitModal";
 
 export default function UsageBar() {
   const [usage, setUsage] = useState<{ used: number; limit: number; plan: string; throttled: boolean } | null>(null);
@@ -24,7 +24,7 @@ export default function UsageBar() {
 
   return (
     <>
-      {showModal && <UpgradeModal used={usage.used} onClose={() => setShowModal(false)} />}
+      {showModal && <LimitModal used={usage.used} limit={usage.limit} onClose={() => setShowModal(false)} />}
       <div
         className={`flex items-center gap-3 text-xs ${atLimit ? "cursor-pointer" : ""}`}
         onClick={atLimit ? () => setShowModal(true) : undefined}
@@ -37,7 +37,7 @@ export default function UsageBar() {
         </div>
         <span className="text-[var(--color-fg-muted)] font-mono">{usage.used}/{usage.limit}</span>
         {atLimit && (
-          <span className="text-[var(--color-brand)] uppercase tracking-[0.15em] hover:text-[var(--color-fg)]">Upgrade</span>
+          <span className="text-[var(--color-brand)] uppercase tracking-[0.15em] hover:text-[var(--color-fg)]">Limit reached</span>
         )}
       </div>
     </>

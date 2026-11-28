@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import { buildOpenGraph } from "@/lib/og/metadata";
 
 export const metadata: Metadata = {
-  title: "Pricing",
+  title: "Free, 20 edits a month",
   description:
-    "DoppelWriter pricing — start free with 20 edits/month. Upgrade to Pro for $19/mo with 200 edits, unlimited voices, and email ingestion.",
+    "DoppelWriter is free. Every account gets 20 edits a month, with voices, custom voice builds and email import included.",
   alternates: {
     canonical: "https://doppelwriter.com/pricing",
   },
   openGraph: buildOpenGraph({
-    title: "Pricing | DoppelWriter",
-    description: "Start free. Upgrade to Pro for $19/mo when you're hooked.",
+    title: "Free, 20 edits a month | DoppelWriter",
+    description: "DoppelWriter is free: 20 edits a month on every account.",
     url: "/pricing",
   }),
 };

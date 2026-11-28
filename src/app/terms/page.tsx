@@ -27,7 +27,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">What DoppelWriter is</h2>
             <p>
-              DoppelWriter is an AI-powered writing tool that analyzes voice patterns and helps you write in any style. You can clone your own voice, use pre-built profiles of famous writers, or request custom profiles. We offer a free tier and a paid Pro plan.
+              DoppelWriter is an AI-powered writing tool that analyzes voice patterns and helps you write in any style. You can clone your own voice, use pre-built profiles of famous writers, or request custom profiles. DoppelWriter is free, with 20 edits a month on every account.
             </p>
           </section>
 
@@ -55,14 +55,14 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Payment terms</h2>
             <p>
-              Pro costs $19/month, billed monthly through Stripe. You can cancel anytime — your Pro access continues through the end of the billing period. No refunds for partial months, but we don&apos;t lock you into annual contracts or make cancellation difficult. If pricing changes, existing subscribers get 30 days notice before any increase takes effect.
+              DoppelWriter is free, and every account gets 20 edits a month. Voices, custom voice builds and email import are free for everyone. If you have an existing subscription, you can manage or cancel it anytime in the billing portal under Settings.
             </p>
           </section>
 
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Service changes</h2>
             <p>
-              We&apos;re actively building DoppelWriter and the product will evolve. We may add, modify, or remove features. If we make changes that materially reduce the value of your paid plan, we&apos;ll give you reasonable notice and the option to cancel.
+              We&apos;re actively building DoppelWriter and the product will evolve. We may add, modify, or remove features. If we make changes that materially reduce what the service offers, we&apos;ll give you reasonable notice.
             </p>
           </section>
 

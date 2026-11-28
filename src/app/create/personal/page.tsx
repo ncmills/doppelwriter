@@ -272,10 +272,6 @@ export default function CreatePersonalPage() {
         router.push(profileId ? `/profile/${profileId}` : "/write");
       } else {
         const data = await res.json().catch(() => ({}));
-        if (res.status === 402 && data.upgrade) {
-          router.push("/pricing?upgrade=profile_limit");
-          return;
-        }
         if (data.error === "insufficient_content") {
           setAnalyzeError(`Not enough content to build a voice profile. You have ${totalWords.toLocaleString()} words — add more samples to reach at least ${WORD_MINIMUM.toLocaleString()}.`);
         } else {

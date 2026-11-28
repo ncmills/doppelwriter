@@ -12,12 +12,13 @@ const day5 = SEQUENCES.find((s) => s.key === "day5_scarcity")!;
 const subject = (used: number) => (typeof day5.subject === "function" ? day5.subject({ used }) : day5.subject);
 
 describe("day-5 scarcity email", () => {
-  it("does not send at used=3", () => {
+  it("does not send at used=3 or 17", () => {
     expect(day5.condition!({ used: 3, hasProfile: false })).toBe(false);
+    expect(day5.condition!({ used: 17, hasProfile: false })).toBe(false);
   });
-  it.each([15, 18])("sends at used=%i and quotes that exact count", (used) => {
+  it.each([18, 20])("sends at used=%i and quotes that exact count", (used) => {
     expect(day5.condition!({ used, hasProfile: false })).toBe(true);
-    expect(subject(used)).toContain(`${used} of 20`);
+    expect(subject(used)).not.toMatch(/\d/); // subject states no count it cannot know
     expect(day5.html("Ann", "a@b.co", { used })).toContain(`used ${used} of your 20`);
   });
 });

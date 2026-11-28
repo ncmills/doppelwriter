@@ -151,7 +151,7 @@ export default function VsCopyAIPage() {
                 <tr className="bg-[var(--color-surface-raised)]">
                   <td className="px-5 py-4 font-medium">Price</td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">
-                    Free (5/mo) or <span className="text-[var(--color-brand)] font-medium">$19/mo</span> Pro
+                    Free (20 edits a month)
                   </td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">
                     $49/mo Starter
