@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { buildWriterProfile, buildCustomWriter } from "@/lib/writer-builder";
-import { checkRateLimit, checkUsage } from "@/lib/usage";
+import { checkRateLimit, checkUsage, claimUsage } from "@/lib/usage";
 import { monthlyCapBody } from "@/lib/free-cap";
 import { sql } from "@/lib/db";
 
@@ -38,6 +38,9 @@ export async function POST(request: NextRequest) {
   if (!usage.allowed) {
     return NextResponse.json(monthlyCapBody(usage.used, usage.limit), { status: 429 });
   }
+  // Claim the slot atomically before either branch spends model calls; released on failure.
+  const slot = await claimUsage(session.user.id, `writer_build:${writerName.trim()}`, usage);
+  if (!slot.ok) return NextResponse.json(monthlyCapBody(slot.used, usage.limit), { status: 429 });
 
   // Log the request for analytics
   const db = sql();
@@ -52,6 +55,8 @@ export async function POST(request: NextRequest) {
       ? await buildWriterProfile(writerName, bio)
       : await buildCustomWriter(session.user.id, writerName, bio);
 
+    await slot.commit();
+
     // Mark as built
     await db`
       UPDATE writer_requests SET status = 'built' WHERE user_id = ${session.user.id} AND LOWER(writer_name) = LOWER(${writerName.trim()})
@@ -59,6 +64,7 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ profileId });
   } catch (err) {
+    await slot.release().catch(() => {});
     console.error("Writer build failed:", err);
     return NextResponse.json({ error: "Writer build failed" }, { status: 500 });
   }
