@@ -57,6 +57,13 @@ export async function POST(request: NextRequest) {
     }
   } catch (err) {
     console.error("Stripe webhook DB error:", err);
+    // Release the idempotency marker so Stripe's retry is processed, not
+    // skipped as "already handled" (launch-readiness #11).
+    try {
+      await db`DELETE FROM stripe_events WHERE event_id = ${event.id}`;
+    } catch (cleanupErr) {
+      console.error("Stripe webhook: failed to release event marker:", cleanupErr);
+    }
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
 
