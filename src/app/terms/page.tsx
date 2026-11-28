@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { PLANS } from "@/lib/stripe";
 
 export const metadata: Metadata = {
   title: "Terms of Service",
@@ -55,7 +56,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Payment terms</h2>
             <p>
-              Pro costs $19/month, billed monthly through Stripe. You can cancel anytime — your Pro access continues through the end of the billing period. No refunds for partial months, but we don&apos;t lock you into annual contracts or make cancellation difficult. If pricing changes, existing subscribers get 30 days notice before any increase takes effect.
+              Pro costs ${PLANS.pro.price}/month billed monthly, or ${PLANS.pro.annualPrice}/year billed annually, through Stripe. You choose the plan at checkout; the annual plan is optional. You can cancel anytime — your Pro access continues through the end of the billing period you paid for. No refunds for partial billing periods, and we don&apos;t make cancellation difficult. If pricing changes, existing subscribers get 30 days notice before any increase takes effect.
             </p>
           </section>
 

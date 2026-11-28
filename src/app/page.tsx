@@ -84,7 +84,7 @@ const faqs = [
   },
   {
     q: "Is my writing data safe?",
-    a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. You can delete your data at any time from your settings.",
+    a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. To delete your data at any time, email enterprise@doppelwriter.com and we will wipe your account.",
   },
   {
     q: "What happens after the free trial?",

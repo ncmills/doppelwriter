@@ -1,0 +1,28 @@
+# Promise registry (shared-data guards/promise-registry.ts format). Hashes from
+# shared-data guards/sn/claims.js findPromises. Not switched on here: SN owns
+# guards.config.json. Launch audit 13 + 18 (NICK-ANSWERS-1218).
+claims:
+  "9feae5865ba5":
+    sentence: "To delete your data at any time, email enterprise@doppelwriter.com and we will wipe your account."
+    kind: manual
+    reason: "manual, by email"
+    runbook: "src/app/privacy/page.tsx (Deleting your data): email enterprise@doppelwriter.com; no in-app delete exists"
+    reviewed_on: "2026-11-28"
+  "a0b910ee73c3":
+    sentence: "To delete all your data at any time, email enterprise@doppelwriter.com and we will wipe your account."
+    kind: manual
+    reason: "manual, by email"
+    runbook: "src/app/privacy/page.tsx (Deleting your data): email enterprise@doppelwriter.com; no in-app delete exists"
+    reviewed_on: "2026-11-28"
+  "fef567f04de6":
+    sentence: "You can have your data deleted at any time by emailing enterprise@doppelwriter.com."
+    kind: manual
+    reason: "manual, by email"
+    runbook: "src/app/privacy/page.tsx (Deleting your data): email enterprise@doppelwriter.com; no in-app delete exists"
+    reviewed_on: "2026-11-28"
+  "11d5d4cf596c":
+    sentence: "You can delete your account at any time by emailing enterprise@doppelwriter.com."
+    kind: manual
+    reason: "manual, by email"
+    runbook: "src/app/privacy/page.tsx (Deleting your data): email enterprise@doppelwriter.com; no in-app delete exists"
+    reviewed_on: "2026-11-28"
