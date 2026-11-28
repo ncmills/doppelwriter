@@ -49,6 +49,11 @@ export async function POST(request: NextRequest) {
       mode: "subscription",
       line_items: [{ price: priceId, quantity: 1 }],
       metadata: { site: "dw", cycle },
+      // Launch audit 12: collect tax via Stripe Tax. With an existing customer,
+      // Stripe needs customer_update.address so Checkout can save the billing
+      // address it uses as the tax location.
+      automatic_tax: { enabled: true },
+      customer_update: { address: "auto" },
       success_url: `${baseUrl}/settings?upgraded=true`,
       cancel_url: `${baseUrl}/pricing`,
     });
