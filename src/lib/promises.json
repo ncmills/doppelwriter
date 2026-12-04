@@ -12,26 +12,14 @@
   "test_name": "analyze route does not require a session"
  },
  {
-  "page": "src/app/page.tsx",
-  "sentence": "from what is publicly known of their writing",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "writer builder falls back to model knowledge and the copy says so"
- },
- {
   "page": "src/app/privacy/page.tsx",
   "sentence": "we do not retain your original writing samples",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "profile build purges raw writing samples"
  },
  {
-  "page": "src/app/page.tsx",
-  "sentence": "the raw writing samples are deleted",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "profile build purges raw writing samples"
- },
- {
   "page": "src/app/terms/page.tsx",
-  "sentence": "you can cancel anytime",
+  "sentence": "you can manage or cancel it anytime in the billing portal under settings",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "cancel goes through the Stripe billing portal"
  },
@@ -78,18 +66,6 @@
   "test_name": "UNPROVEN: we don't claim IP over input or output"
  },
  {
-  "page": "src/app/terms/page.tsx",
-  "sentence": "we don't lock you into annual contracts",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "UNPROVEN: we don't lock you into annual contracts"
- },
- {
-  "page": "src/app/privacy/page.tsx",
-  "sentence": "we don't send marketing emails",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "UNPROVEN: marketing email is opt-in with unsubscribe"
- },
- {
   "page": "src/app/privacy/page.tsx",
   "sentence": "we never store the raw content of your messages",
   "test_file": "src/lib/promises.test.ts",
@@ -100,5 +76,23 @@
   "sentence": "your emails are never stored",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "UNPROVEN: Gmail email content is never stored"
+ },
+ {
+  "page": "src/app/page.tsx",
+  "sentence": "we build one from their published work",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "writer builder searches the web for the writer's published work"
+ },
+ {
+  "page": "src/app/page.tsx",
+  "sentence": "close style profile from their published work",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "writer builder searches the web for the writer's published work"
+ },
+ {
+  "page": "src/lib/blog-posts.ts",
+  "sentence": "you can delete your data at any time",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "users can delete their own drafts, samples and favorites in-app"
  }
 ]

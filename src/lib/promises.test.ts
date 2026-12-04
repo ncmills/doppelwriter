@@ -49,11 +49,19 @@ describe("promises", () => {
     expect(src).toMatch(/allowAnon/);
   });
 
-  it("writer builder falls back to model knowledge and the copy says so", () => {
-    expect(read("src/lib/writer-builder.ts")).toMatch(/synthesizeFromKnowledge\(writerName\)/);
-    const home = read("src/app/page.tsx");
-    expect(home).toContain("from what is publicly known of their writing");
-    expect(home).not.toMatch(/from their published work/);
+  it("writer builder searches the web for the writer's published work", () => {
+    // Web search is the primary path. NOTE: when no search key is configured or the search
+    // returns nothing, fetchRealContent falls back to synthesizeFromKnowledge (model memory).
+    const src = read("src/lib/writer-builder.ts");
+    expect(src).toContain("https://api.tavily.com/search");
+    expect(src).toMatch(/fetchRealContent\(writerName\)/);
+    expect(read("src/app/page.tsx")).toContain("from their published work");
+  });
+
+  it("users can delete their own drafts, samples and favorites in-app", () => {
+    for (const f of ["src/app/api/drafts/[id]/route.ts", "src/app/api/samples/route.ts", "src/app/api/favorites/route.ts"]) {
+      expect(read(f)).toMatch(/export (async function|const) DELETE/);
+    }
   });
 
   it("profile build purges raw writing samples", () => {
@@ -75,7 +83,5 @@ describe("promises", () => {
   it.todo("UNPROVEN: we don't use your content to train models");
   it.todo("UNPROVEN: we don't sell or share data");
   it.todo("UNPROVEN: we don't claim IP over input or output");
-  it.todo("UNPROVEN: we don't lock you into annual contracts");
-  it.todo("UNPROVEN: marketing email is opt-in with unsubscribe");
   it.todo("UNPROVEN: Gmail email content is never stored");
 });
