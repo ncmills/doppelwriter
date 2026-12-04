@@ -43,3 +43,7 @@ jobs:
       # every vercel.json cron must pass the middleware public-path rule.
       - name: test
         run: npx vitest run
+
+      # NO-PAID-TIERS-2: fail if any page, component or content renders a paid plan.
+      - name: no-paid guard
+        run: node scripts/no-paid-guard.mjs

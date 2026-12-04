@@ -40,8 +40,8 @@ const offerings: { title: string; body: string; href: string; cta: string }[] = 
     cta: "See templates",
   },
   {
-    title: "Free & Pro",
-    body: "Start free, no card required. Upgrade to Pro at $19/mo when you need more drafts and capacity.",
+    title: "Free, with a monthly cap",
+    body: "Free for everyone, no card required: 20 edits a month, and the count resets on the 1st.",
     href: "/pricing",
     cta: "See pricing",
   },
@@ -76,19 +76,19 @@ const features = [
 const faqs = [
   {
     q: "How is this different from ChatGPT?",
-    a: "ChatGPT writes in one voice — its own. DoppelWriter writes in YOUR voice, or anyone else's. We build forensic style profiles that match sentence rhythm, word choices, tone, and personality. The result reads like a human wrote it, not an AI.",
+    a: "ChatGPT writes in one voice — its own. DoppelWriter writes in YOUR voice, or anyone else's. We build close style profiles that match sentence rhythm, word choices, tone, and personality. The result reads like a human wrote it, not an AI.",
   },
   {
     q: "How does voice cloning work?",
-    a: "Upload 3-5 samples of someone's writing (emails, essays, social posts). DoppelWriter analyzes their style across 30+ dimensions — sentence length, vocabulary, punctuation habits, tone, rhythm — and builds a voice profile that captures what makes their writing theirs.",
+    a: "Upload 3-5 samples of someone's writing (emails, essays, social posts), roughly 1,500 words in total. DoppelWriter analyzes their style across 30+ dimensions — sentence length, vocabulary, punctuation habits, tone, rhythm — and builds a voice profile that captures what makes their writing theirs.",
   },
   {
     q: "Is my writing data safe?",
     a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. Once your voice profile is built, the raw writing samples are deleted. To have your whole account and everything in it deleted, email enterprise@doppelwriter.com.",
   },
   {
-    q: "What happens after the free trial?",
-    a: "DoppelWriter is free to use — no credit card required. You get monthly uses to edit and generate drafts. If you need more, there's an option to upgrade for additional capacity.",
+    q: "Is DoppelWriter free?",
+    a: "Yes. DoppelWriter is free, with no credit card and nothing to buy. Every account gets 20 edits a month, and your count resets on the 1st of each month.",
   },
 ];
 
@@ -416,7 +416,7 @@ export default function LandingPage() {
             Now — <span className="font-normal">your turn.</span>
           </h2>
           <p className="text-lg sm:text-xl text-[var(--color-fg-muted)] max-w-md mx-auto mb-10">
-            Free to use. No credit card. Voice cloned in under a minute.
+            Free to use. No credit card. Paste your writing, voice built in about a minute.
           </p>
           <TrackedClick target="home_signup">
             <Link

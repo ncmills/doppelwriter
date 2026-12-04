@@ -34,6 +34,26 @@ export function ensurePrimaryTaskColumn(): Promise<void> {
   return _primaryTaskColumn;
 }
 
+// Same pattern as ensurePrimaryTaskColumn: the email cron and /unsubscribe both
+// need email_unsubscribed, and initSchema only runs on a manual POST /api/init.
+let _unsubscribeColumn: Promise<void> | null = null;
+
+export function ensureUnsubscribeColumn(): Promise<void> {
+  if (!_unsubscribeColumn) {
+    const db = sql();
+    _unsubscribeColumn = Promise.resolve(
+      db`ALTER TABLE users ADD COLUMN IF NOT EXISTS email_unsubscribed BOOLEAN NOT NULL DEFAULT FALSE`
+    ).then(
+      () => undefined,
+      (err) => {
+        _unsubscribeColumn = null;
+        throw err;
+      }
+    );
+  }
+  return _unsubscribeColumn;
+}
+
 export async function initSchema() {
   const db = sql();
   await db`
@@ -163,6 +183,9 @@ export async function initSchema() {
   await db`CREATE INDEX IF NOT EXISTS idx_drafts_user_date ON drafts(user_id, updated_at)`;
   await db`CREATE INDEX IF NOT EXISTS idx_usage_user_date ON usage_log(user_id, created_at)`;
   await db`CREATE INDEX IF NOT EXISTS idx_verifications_token ON email_verifications(token)`;
+  // launch-readiness #22: webhook lookups by customer, corrections by user + date
+  await db`CREATE INDEX IF NOT EXISTS idx_users_stripe_customer ON users(stripe_customer_id)`;
+  await db`CREATE INDEX IF NOT EXISTS idx_voice_corrections_user_date ON voice_corrections(user_id, created_at)`;
 
   await db`
     CREATE TABLE IF NOT EXISTS shared_drafts (
@@ -198,6 +221,7 @@ export async function initSchema() {
   await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS referral_code TEXT UNIQUE`;
   await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by TEXT`;
   await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS primary_task TEXT`;
+  await db`ALTER TABLE users ADD COLUMN IF NOT EXISTS email_unsubscribed BOOLEAN NOT NULL DEFAULT FALSE`;
 
   await db`CREATE INDEX IF NOT EXISTS idx_shared_drafts_slug ON shared_drafts(slug)`;
   await db`CREATE INDEX IF NOT EXISTS idx_referrals_referrer ON referrals(referrer_id)`;

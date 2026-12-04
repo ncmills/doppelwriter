@@ -93,12 +93,7 @@ export default function VoiceSelector({ selectedId, selectedName, onSelect, open
         onSelect(profileId, name);
         onClose();
       } else {
-        const data = await res.json().catch(() => ({}));
-        if (data.error?.includes("Pro")) {
-          setBuildError({ name, reason: data.error });
-        } else {
-          setBuildError({ name, reason: `We couldn\u2019t find enough published writing for \u201c${name}\u201d to build an accurate voice. You can build it yourself by uploading their writing.` });
-        }
+        setBuildError({ name, reason: `We couldn\u2019t find enough published writing for \u201c${name}\u201d to build an accurate voice. You can build it yourself by uploading their writing.` });
       }
     } catch {
       setBuildError({ name, reason: "Connection error. Please try again." });
