@@ -49,13 +49,18 @@ describe("promises", () => {
     expect(src).toMatch(/allowAnon/);
   });
 
-  it("writer builder searches the web for the writer's published work", () => {
-    // Web search is the primary path. NOTE: when no search key is configured or the search
-    // returns nothing, fetchRealContent falls back to synthesizeFromKnowledge (model memory).
+  it("writer builder reads web search results, else the model's own knowledge", () => {
+    // Web search is the first path; with no search key, or no results, fetchRealContent falls
+    // back to synthesizeFromKnowledge (model memory). So the copy must not say "published work".
     const src = read("src/lib/writer-builder.ts");
     expect(src).toContain("https://api.tavily.com/search");
     expect(src).toMatch(/fetchRealContent\(writerName\)/);
-    expect(read("src/app/page.tsx")).toContain("from their published work");
+    expect(src).toMatch(/if \(!process\.env\.TAVILY_API_KEY\) \{\s*return \{ content: await synthesizeFromKnowledge\(writerName\), fromWeb: false \}/);
+    expect(src).toMatch(/if \(texts\.length > 0\)[\s\S]*?return \{ content: await synthesizeFromKnowledge\(writerName\), fromWeb: false \}/);
+    for (const f of ["src/app/page.tsx", "src/app/write-like/[slug]/page.tsx"]) {
+      expect(read(f)).not.toMatch(/published work/);
+    }
+    expect(read("src/app/page.tsx")).toContain("from what is publicly known of their writing");
   });
 
   it("users can delete their own drafts, samples and favorites in-app", () => {
@@ -68,6 +73,31 @@ describe("promises", () => {
     expect(read("src/lib/style-analyzer.ts")).toMatch(/DELETE FROM writing_samples WHERE user_id = \$\{userId\}/);
   });
 
+  it("profile build deletes raw samples and keeps two quoted passages and phrases", () => {
+    const src = read("src/lib/style-analyzer.ts");
+    // samples are deleted only after every profile generated
+    expect(src.indexOf("await generateProfile(id)")).toBeGreaterThan(-1);
+    expect(src.indexOf("DELETE FROM writing_samples WHERE user_id")).toBeGreaterThan(src.indexOf("await generateProfile(id)"));
+    // but the profile stores verbatim passages and exact phrases from the samples
+    expect(src).toMatch(/select the 2 passages/);
+    expect(src).toMatch(/exemplar_passages = \$\{JSON\.stringify\(exemplars\)\}/);
+    expect(src).toMatch(/"characteristic_phrases": \["exact phrases/);
+    const privacy = read("src/app/privacy/page.tsx");
+    expect(privacy).toContain("two short passages quoted from your samples");
+    expect(privacy).not.toMatch(/do not retain your original writing samples|not a copy of your words/);
+  });
+
+  it("gmail import deletes raw emails after the profile rebuild", () => {
+    const src = read("src/lib/gmail-sync.ts");
+    expect(src).toMatch(/await ingestText\(/); // emails are written to writing_samples first
+    const regen = src.indexOf("await generateProfile(profile.id)");
+    expect(regen).toBeGreaterThan(-1);
+    expect(src.indexOf("DELETE FROM writing_samples WHERE user_id = ${userId}")).toBeGreaterThan(regen);
+    for (const f of ["src/app/privacy/page.tsx", "src/app/create/personal/page.tsx"]) {
+      expect(read(f)).not.toMatch(/never stored|never store the raw/);
+    }
+  });
+
   it("cancel goes through the Stripe billing portal", () => {
     expect(read("src/app/settings/page.tsx")).toContain("/api/stripe/portal");
     expect(fs.existsSync("src/app/api/stripe/portal/route.ts")).toBe(true);
@@ -75,13 +105,18 @@ describe("promises", () => {
 
   it("account deletion contact address is the same everywhere", () => {
     const addr = "enterprise@doppelwriter.com";
-    for (const f of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/page.tsx"]) expect(read(f)).toContain(addr);
-    // there is no in-app account delete; the copy must not claim one
-    expect(read("src/app/page.tsx")).not.toMatch(/from your settings/);
+    for (const f of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/page.tsx", "src/app/how-it-works/page.tsx", "src/lib/blog-posts.ts"]) expect(read(f)).toContain(addr);
+    // there is no in-app account or profile delete (only drafts, samples, favorites); the copy must not claim one
+    const routes = ["src/app/api/profiles/route.ts", "src/app/api/account/route.ts", "src/app/api/user/route.ts"];
+    for (const f of routes) if (fs.existsSync(f)) expect(read(f)).not.toMatch(/export (async function|const) DELETE/);
+    for (const f of ["src/app/page.tsx", "src/app/how-it-works/page.tsx", "src/lib/blog-posts.ts"]) {
+      expect(read(f)).not.toMatch(/from your (account )?settings|delete (all )?your data at any time/i);
+    }
   });
 
   it.todo("UNPROVEN: we don't use your content to train models");
   it.todo("UNPROVEN: we don't sell or share data");
   it.todo("UNPROVEN: we don't claim IP over input or output");
-  it.todo("UNPROVEN: Gmail email content is never stored");
+  it.todo("UNPROVEN: account and data deletion by email is a manual process");
+  it.todo("UNPROVEN: uploaded samples are encrypted");
 });

@@ -34,7 +34,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">How we handle your writing</h2>
             <p>
-              This is the part that matters most. When you submit writing samples, we analyze them to extract voice patterns — sentence structure, word choice tendencies, rhythm, tone. Once we&apos;ve built your voice profile, the raw text is deleted. We do not retain your original writing samples. The profile itself is an abstract statistical model, not a copy of your words.
+              This is the part that matters most. When you submit writing samples, we analyze them to extract voice patterns — sentence structure, word choice tendencies, rhythm, tone. Once we&apos;ve built your voice profile, the raw samples are deleted. The profile keeps a description of your style, two short passages quoted from your samples, and a few of your exact phrases.
             </p>
             <p className="mt-3">
               This is a deliberate design choice. Your writing is personal. We take what we need to serve you, then we let go of the rest.
@@ -44,7 +44,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Gmail integration</h2>
             <p>
-              If you connect your Gmail account, we request read-only access to your sent emails. We use these to build a voice profile from how you actually write day to day. Emails are processed in real time and then deleted — we never store the raw content of your messages.
+              If you connect your Gmail account, we request read-only access to your sent emails. We use these to build a voice profile from how you actually write day to day. Imported emails are stored until your voice profile is rebuilt from them, then deleted. Like any sample, they can supply the profile&apos;s two quoted passages and phrases.
             </p>
           </section>
 
