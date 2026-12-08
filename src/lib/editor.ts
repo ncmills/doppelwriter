@@ -1,3 +1,4 @@
+import { firstTextBlock } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { diffWords } from "diff";
 import { sql } from "./db";
@@ -141,7 +142,7 @@ Respond with ONLY the lesson. No preamble.`,
       ],
     });
     logLlmUsage("lib:editor.recordCorrection", CLAUDE_MODEL, analysis.usage);
-    lesson = analysis.content[0].type === "text" ? analysis.content[0].text : "";
+    lesson = firstTextBlock(analysis.content) ?? "";
   } catch (err) {
     console.error(`Lesson extraction failed for profile ${profileId}:`, err);
     lesson = revisionFeedback || "Manual edit recorded";
