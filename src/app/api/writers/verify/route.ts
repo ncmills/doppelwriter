@@ -1,4 +1,4 @@
-import { firstTextBlock } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/usage";
@@ -64,6 +64,7 @@ Rules:
   });
   logLlmUsage("/api/writers/verify", CLAUDE_MODEL, response.usage);
 
+  warnIfTruncated("/api/writers/verify", response);
   const text = firstTextBlock(response.content) ?? "";
   const jsonMatch = text.match(/\{[\s\S]*\}/);
 

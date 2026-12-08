@@ -1,4 +1,4 @@
-import { firstTextBlock } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
 import { sql } from "./db";
 import { CLAUDE_MODEL, getAnthropicClient } from "./models";
 import { logLlmUsage } from "./llm-usage-log";
@@ -92,6 +92,7 @@ Respond JSON only:
   });
   logLlmUsage("lib:profile-quality.assess", CLAUDE_MODEL, response.usage);
 
+  warnIfTruncated("lib:profile-quality", response);
   const text = firstTextBlock(response.content) ?? "";
   const jsonMatch = text.match(/\{[\s\S]*\}/);
   if (!jsonMatch) {

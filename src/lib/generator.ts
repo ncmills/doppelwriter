@@ -1,13 +1,10 @@
-import { firstTextBlock } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "./models";
 import { logLlmUsage, logLlmStreamUsage } from "./llm-usage-log";
 import { getVoiceSystemPrompt } from "./voice-prompt";
 
 const client = new Anthropic();
-
-// Optimal temperature for style-matched writing
-const STYLE_TEMPERATURE = 0.7;
 
 export async function* generateDraft(
   brief: string,
@@ -44,7 +41,6 @@ BRIEF: ${brief}`;
   const stream = client.messages.stream({
     model: CLAUDE_MODEL,
     max_tokens: 8192,
-    temperature: STYLE_TEMPERATURE,
     system: [
       { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
     ],
@@ -72,7 +68,6 @@ async function* generateLongForm(
   const outlineResponse = await client.messages.create({
     model: CLAUDE_MODEL,
     max_tokens: 1024,
-    temperature: 0.5,
     messages: [
       {
         role: "user",
@@ -86,6 +81,7 @@ ${options.researchContext ? `\nRESEARCH CONTEXT: ${options.researchContext}` : "
   });
   logLlmUsage("lib:generator.outline", CLAUDE_MODEL, outlineResponse.usage);
 
+  warnIfTruncated("lib:generator", outlineResponse);
   const outline = firstTextBlock(outlineResponse.content) ?? "";
 
   // Step 2: Generate each section with fresh style reinforcement
@@ -123,7 +119,6 @@ Write ~${wordsPerSection} words. Maintain the voice and flow. Write ONLY the con
     const stream = client.messages.stream({
       model: CLAUDE_MODEL,
       max_tokens: 2048,
-      temperature: STYLE_TEMPERATURE,
       system: [
         { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
       ],
@@ -155,8 +150,6 @@ export async function research(query: string): Promise<string> {
   const response = await client.messages.create({
     model: CLAUDE_MODEL,
     max_tokens: 4096,
-    // Low temperature for research — minimize hallucinations of facts/figures
-    temperature: 0.3,
     messages: [
       {
         role: "user",
@@ -165,5 +158,6 @@ export async function research(query: string): Promise<string> {
     ],
   });
   logLlmUsage("lib:generator.research", CLAUDE_MODEL, response.usage);
+  warnIfTruncated("lib:generator", response);
   return firstTextBlock(response.content) ?? "";
 }

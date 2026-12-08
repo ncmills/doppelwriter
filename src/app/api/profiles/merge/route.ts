@@ -1,4 +1,4 @@
-import { firstTextBlock } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -81,6 +81,7 @@ Return ONLY the system prompt text. No commentary or preamble.`,
   });
   logLlmUsage("/api/profiles/merge", CLAUDE_MODEL, response.usage);
 
+  warnIfTruncated("/api/profiles/merge", response);
   const mergedPrompt = firstTextBlock(response.content) ?? "";
   const sourceNames = profiles.map((p) => p.writer_name || p.name).join(" + ");
   const mergeName = name || `${sourceNames} Blend`;

@@ -139,3 +139,27 @@ describe("analyze: first block not text (route)", () => {
     expect((await res.json()).error).toBe("Unexpected response from AI.");
   });
 });
+
+describe("RF1208J: model returns no text block", () => {
+  it("sends thinking disabled to the model", async () => {
+    const { POST } = await import("./route");
+    await POST(post() as never);
+    expect(create.mock.calls[0][0]).toMatchObject({ thinking: { type: "disabled" } });
+    expect(create.mock.calls[0][0].max_tokens).toBeGreaterThanOrEqual(2048);
+  });
+  it("max_tokens + only a thinking block -> 503 retry message (not a silent 500) and a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    create.mockResolvedValue({ stop_reason: "max_tokens", content: [{ type: "thinking", thinking: "..." }], usage: { input_tokens: 1, output_tokens: 1024 } });
+    const { POST } = await import("./route");
+    const res = await POST(post() as never);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/try again/i);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("stop_reason=max_tokens"));
+    warn.mockRestore();
+  });
+  it("no text block, other stop reason -> 500", async () => {
+    create.mockResolvedValue({ stop_reason: "end_turn", content: [], usage: {} });
+    const { POST } = await import("./route");
+    expect((await POST(post() as never)).status).toBe(500);
+  });
+});
