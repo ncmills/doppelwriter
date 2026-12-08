@@ -17,7 +17,7 @@ export function NetworkFooter({ currentDomain }: { currentDomain: string }) {
   return (
     <nav aria-label="Sister sites">
       <p className="text-[11px] uppercase tracking-[0.25em] text-[var(--color-fg-muted)]">
-        Also from the same desk
+        More free tools
       </p>
       <ul className="mt-2 flex flex-col sm:flex-row sm:flex-wrap sm:gap-x-10">
         {sites.map((s) => (
