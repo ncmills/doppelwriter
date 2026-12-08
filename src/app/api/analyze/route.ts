@@ -7,6 +7,7 @@ import { logLlmUsage } from "@/lib/llm-usage-log";
 import { trackServerEvent } from "@/lib/track";
 import { isTestRequest } from "@/lib/test-request";
 import { allowGlobalAnalyze } from "@/lib/analyze-daily-cap";
+import { firstTextBlock } from "@/lib/model-text";
 
 
 export const maxDuration = 60;
@@ -135,8 +136,9 @@ ${text}`,
     });
     logLlmUsage("/api/analyze", CLAUDE_MODEL_LIGHT, response.usage);
 
-    const content = response.content[0];
-    if (content.type !== "text") {
+    // First text block, not content[0]: the model may lead with a non-text block.
+    const rawText = firstTextBlock(response.content);
+    if (rawText === null) {
       return new Response(
         JSON.stringify({ error: "Unexpected response from AI." }),
         { status: 500, headers: { "Content-Type": "application/json" } }
@@ -144,7 +146,7 @@ ${text}`,
     }
 
     // Parse JSON — strip markdown fences if present
-    let jsonText = content.text.trim();
+    let jsonText = rawText.trim();
     if (jsonText.startsWith("```")) {
       jsonText = jsonText.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
     }

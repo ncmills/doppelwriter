@@ -1,3 +1,4 @@
+import { firstTextBlock } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { sql } from "./db";
 import { CLAUDE_MODEL, getAnthropicClient } from "./models";
@@ -123,7 +124,7 @@ Respond with JSON only:
     }));
     logLlmUsage("lib:style-analyzer.categorize", CLAUDE_MODEL, response.usage);
 
-    const text = response.content[0].type === "text" ? response.content[0].text : "";
+    const text = firstTextBlock(response.content) ?? "";
     const jsonMatch = text.match(/\{[\s\S]*\}/);
     if (!jsonMatch) throw new Error("Failed to parse categorization");
     result = JSON.parse(jsonMatch[0]);
@@ -264,7 +265,7 @@ Respond with JSON only:
   }));
   logLlmUsage("lib:style-analyzer.profile", CLAUDE_MODEL, profileResponse.usage);
 
-  const profileText = profileResponse.content[0].type === "text" ? profileResponse.content[0].text : "";
+  const profileText = firstTextBlock(profileResponse.content) ?? "";
   const profileJsonMatch = profileText.match(/\{[\s\S]*\}/);
   if (!profileJsonMatch) throw new Error("Failed to parse profile");
   const profileJson = JSON.parse(profileJsonMatch[0]) as FullStyleProfile;
@@ -290,7 +291,7 @@ Return JSON only:
   }));
   logLlmUsage("lib:style-analyzer.exemplars", CLAUDE_MODEL, exemplarResponse.usage);
 
-  const exemplarText = exemplarResponse.content[0].type === "text" ? exemplarResponse.content[0].text : "";
+  const exemplarText = firstTextBlock(exemplarResponse.content) ?? "";
   const exemplarMatch = exemplarText.match(/\{[\s\S]*\}/);
   let exemplars: string[] = [];
   if (exemplarMatch) {

@@ -1,3 +1,4 @@
+import { firstTextBlock } from "@/lib/model-text";
 import { NextRequest } from "next/server";
 import { allowAnon, RateLimitUnavailable } from "@/lib/anon-rate-limit";
 import { CLAUDE_MODEL_LIGHT, getAnthropicClient } from "@/lib/models";
@@ -86,8 +87,9 @@ ${text}`,
     });
     logLlmUsage("/api/analyze-tone", CLAUDE_MODEL_LIGHT, response.usage);
 
-    const content = response.content[0];
-    if (content.type !== "text") {
+    // First text block, not content[0]: the model may lead with a non-text block.
+    const rawText = firstTextBlock(response.content);
+    if (rawText === null) {
       return new Response(
         JSON.stringify({ error: "Unexpected response from AI." }),
         { status: 500, headers: { "Content-Type": "application/json" } }
@@ -95,7 +97,7 @@ ${text}`,
     }
 
     // Parse JSON — strip markdown fences if present
-    let jsonText = content.text.trim();
+    let jsonText = rawText.trim();
     if (jsonText.startsWith("```")) {
       jsonText = jsonText.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
     }

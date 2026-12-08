@@ -115,3 +115,27 @@ describe("analyze global daily cap (route)", () => {
     vi.doUnmock("@/lib/analyze-daily-cap");
   });
 });
+
+describe("analyze: first block not text (route)", () => {
+  it("a leading thinking block does not fail the request; the text block is parsed", async () => {
+    create.mockResolvedValueOnce({
+      content: [
+        { type: "thinking", thinking: "let me think", signature: "x" },
+        { type: "text", text: '{"tone":{"primary":"wry"}}' },
+      ],
+    });
+    const { POST } = await import("./route");
+    const res = await POST(post() as never);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.tone.primary).toBe("wry");
+  });
+
+  it("no text block at all returns 500 with the same error body", async () => {
+    create.mockResolvedValueOnce({ content: [{ type: "thinking", thinking: "x", signature: "x" }] });
+    const { POST } = await import("./route");
+    const res = await POST(post() as never);
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toBe("Unexpected response from AI.");
+  });
+});

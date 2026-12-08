@@ -1,3 +1,4 @@
+import { firstTextBlock } from "@/lib/model-text";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/usage";
@@ -63,7 +64,7 @@ Rules:
   });
   logLlmUsage("/api/writers/verify", CLAUDE_MODEL, response.usage);
 
-  const text = response.content[0].type === "text" ? response.content[0].text : "";
+  const text = firstTextBlock(response.content) ?? "";
   const jsonMatch = text.match(/\{[\s\S]*\}/);
 
   if (!jsonMatch) {

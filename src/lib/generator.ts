@@ -1,3 +1,4 @@
+import { firstTextBlock } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "./models";
 import { logLlmUsage, logLlmStreamUsage } from "./llm-usage-log";
@@ -85,7 +86,7 @@ ${options.researchContext ? `\nRESEARCH CONTEXT: ${options.researchContext}` : "
   });
   logLlmUsage("lib:generator.outline", CLAUDE_MODEL, outlineResponse.usage);
 
-  const outline = outlineResponse.content[0].type === "text" ? outlineResponse.content[0].text : "";
+  const outline = firstTextBlock(outlineResponse.content) ?? "";
 
   // Step 2: Generate each section with fresh style reinforcement
   const sections = outline.split("\n").filter((line) => line.trim().match(/^\d/));
@@ -164,5 +165,5 @@ export async function research(query: string): Promise<string> {
     ],
   });
   logLlmUsage("lib:generator.research", CLAUDE_MODEL, response.usage);
-  return response.content[0].type === "text" ? response.content[0].text : "";
+  return firstTextBlock(response.content) ?? "";
 }
