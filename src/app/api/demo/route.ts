@@ -79,7 +79,6 @@ export async function POST(request: NextRequest) {
         const response = await client.messages.stream({
           model: CLAUDE_MODEL,
           max_tokens: 300,
-          temperature: 0.7,
           system: [
             { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
           ],

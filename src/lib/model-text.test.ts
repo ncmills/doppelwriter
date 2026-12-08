@@ -26,3 +26,27 @@ describe("firstTextBlock", () => {
     expect(firstTextBlock([{ type: "text", text: 42 }])).toBeNull();
   });
 });
+
+import { NO_THINKING, noTextFailure, warnIfTruncated } from "./model-text";
+import { vi } from "vitest";
+
+describe("RF1208J truncation helpers", () => {
+  it("NO_THINKING disables thinking", () => {
+    expect(NO_THINKING).toEqual({ thinking: { type: "disabled" } });
+  });
+  it("warnIfTruncated warns only on max_tokens", () => {
+    const w = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(warnIfTruncated("r", { stop_reason: "end_turn" })).toBe(false);
+    expect(warnIfTruncated("r", undefined)).toBe(false);
+    expect(w).not.toHaveBeenCalled();
+    expect(warnIfTruncated("/api/x", { stop_reason: "max_tokens" })).toBe(true);
+    expect(w).toHaveBeenCalledWith(expect.stringContaining("stop_reason=max_tokens route=/api/x"));
+    w.mockRestore();
+  });
+  it("noTextFailure: max_tokens -> retryable 503, else 500", () => {
+    expect(noTextFailure("max_tokens").status).toBe(503);
+    expect(noTextFailure("max_tokens").error).toMatch(/try again/i);
+    expect(noTextFailure("end_turn").status).toBe(500);
+    expect(noTextFailure(null).status).toBe(500);
+  });
+});

@@ -1,4 +1,4 @@
-import { firstTextBlock } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
 // Server-only module — imports Anthropic SDK, must not be imported from client components.
 // For writer data (CURATED_WRITERS, CATEGORIES), import from "./writer-data" instead.
 
@@ -78,6 +78,7 @@ Respond with JSON only:
   });
   logLlmUsage("lib:writer-builder.profile", CLAUDE_MODEL, profileResponse.usage);
 
+  warnIfTruncated("lib:writer-builder", profileResponse);
   const profileText = firstTextBlock(profileResponse.content) ?? "";
   const jsonMatch = profileText.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error("Failed to parse writer profile");
@@ -143,6 +144,7 @@ async function synthesizeFromKnowledge(writerName: string): Promise<string> {
     ],
   });
   logLlmUsage("lib:writer-builder.synthesize", CLAUDE_MODEL, response.usage);
+  warnIfTruncated("lib:writer-builder", response);
   return firstTextBlock(response.content) ?? "";
 }
 

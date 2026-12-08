@@ -15,3 +15,34 @@ export function firstTextBlock(
   }
   return null;
 }
+
+// ---------------------------------------------------------------------------
+// 2026-12-08 (RF1208J): claude-haiku-5-5 THINKS BY DEFAULT. On /api/analyze the
+// whole 1024-token budget went to a thinking block (stop_reason=max_tokens, zero
+// text blocks) -> every request 500ed. Reproduced with a real call: default =>
+// content [thinking], stop max_tokens; thinking disabled => content [text], end_turn.
+// Spread NO_THINKING into every claude-haiku-5-5 call (short JSON jobs).
+// claude-sonnet-5-5 does NOT think by default and REJECTS `temperature` (400
+// "temperature is deprecated for this model") and thinking:{type:"disabled"}
+// (it wants "between_tools"), so Sonnet calls send neither.
+export const NO_THINKING = { thinking: { type: "disabled" as const } };
+
+type StopLike = { stop_reason?: string | null } | null | undefined;
+
+// Log (never throw) when the model ran out of budget. Returns true if it did.
+export function warnIfTruncated(label: string, response: StopLike): boolean {
+  if (response?.stop_reason === "max_tokens") {
+    console.warn(`[model] stop_reason=max_tokens route=${label} — output truncated or empty`);
+    return true;
+  }
+  return false;
+}
+
+// Body + status for a response that carried no usable text block.
+// Truncation is retryable (503); anything else keeps the original 500.
+export function noTextFailure(stopReason: string | null | undefined): { status: number; error: string } {
+  if (stopReason === "max_tokens") {
+    return { status: 503, error: "The AI ran out of room before answering. Please try again." };
+  }
+  return { status: 500, error: "Unexpected response from AI." };
+}

@@ -1,4 +1,4 @@
-import { firstTextBlock } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { diffWords } from "diff";
 import { sql } from "./db";
@@ -7,9 +7,6 @@ import { logLlmUsage, logLlmStreamUsage } from "./llm-usage-log";
 import { getVoiceSystemPrompt } from "./voice-prompt";
 
 const client = new Anthropic();
-
-// Optimal temperature for style-matched writing (research: 0.6-0.8 sweet spot)
-const STYLE_TEMPERATURE = 0.7;
 
 export interface DiffChunk {
   value: string;
@@ -54,7 +51,6 @@ ${cleanDraft}`;
   const stream = client.messages.stream({
     model: CLAUDE_MODEL,
     max_tokens: 8192,
-    temperature: STYLE_TEMPERATURE,
     system: [
       { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
     ],
@@ -80,7 +76,6 @@ export async function* reviseDraft(
   const stream = client.messages.stream({
     model: CLAUDE_MODEL,
     max_tokens: 8192,
-    temperature: STYLE_TEMPERATURE,
     system: [
       { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
     ],
@@ -142,6 +137,7 @@ Respond with ONLY the lesson. No preamble.`,
       ],
     });
     logLlmUsage("lib:editor.recordCorrection", CLAUDE_MODEL, analysis.usage);
+    warnIfTruncated("lib:editor", analysis);
     lesson = firstTextBlock(analysis.content) ?? "";
   } catch (err) {
     console.error(`Lesson extraction failed for profile ${profileId}:`, err);
