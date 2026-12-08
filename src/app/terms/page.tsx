@@ -21,7 +21,7 @@ export default function TermsPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-bold mb-3 font-[family-name:var(--font-display)]">Terms of Service</h1>
-        <p className="text-[var(--color-fg-muted)] text-sm mb-12">Last updated: March 2026</p>
+        <p className="text-[var(--color-fg-muted)] text-sm mb-12">Last updated: December 2026</p>
 
         <div className="space-y-10 text-[var(--color-fg-muted)] leading-relaxed">
           <section>
@@ -55,7 +55,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Payment terms</h2>
             <p>
-              DoppelWriter is free, and every account gets 20 edits a month. Voices, custom voice builds and email import are free for everyone. If you have an existing subscription, you can manage or cancel it anytime in the billing portal under Settings.
+              DoppelWriter is free, and every account gets 20 edits a month. Voices, custom voice builds and email import are free for everyone.
             </p>
           </section>
 
@@ -69,14 +69,14 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Limitation of liability</h2>
             <p>
-              DoppelWriter is provided as-is. We work hard to keep it running and useful, but we can&apos;t guarantee uninterrupted service or that AI output will be perfect. We&apos;re not liable for any indirect, incidental, or consequential damages arising from your use of the service. Our total liability is limited to the amount you&apos;ve paid us in the prior 12 months.
+              DoppelWriter is provided as-is. We work hard to keep it running and useful, but we can&apos;t guarantee uninterrupted service or that AI output will be perfect. We&apos;re not liable for any indirect, incidental, or consequential damages arising from your use of the service. Because the service is free, our total liability is limited to $100.
             </p>
           </section>
 
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Termination</h2>
             <p>
-              You can delete your account at any time by emailing <a href="mailto:enterprise@doppelwriter.com" className="text-[var(--color-brand)] hover:underline">enterprise@doppelwriter.com</a>. We may terminate or suspend your account if you violate these terms. On termination, we&apos;ll delete your data per our <Link href="/privacy" className="text-[var(--color-brand)] hover:underline">privacy policy</Link>.
+              You can delete your account at any time by emailing <a href="mailto:info@doppelwriter.com" className="text-[var(--color-brand)] hover:underline">info@doppelwriter.com</a>. We may terminate or suspend your account if you violate these terms. On termination, we&apos;ll delete your data per our <Link href="/privacy" className="text-[var(--color-brand)] hover:underline">privacy policy</Link>.
             </p>
           </section>
 

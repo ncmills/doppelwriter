@@ -35,7 +35,7 @@ export default async function UnsubscribePage({ searchParams }: Props) {
         </form>
       ) : (
         <p className="text-[var(--color-fg-muted)]">
-          This unsubscribe link is invalid or incomplete. Email enterprise@doppelwriter.com and we&apos;ll remove you.
+          This unsubscribe link is invalid or incomplete. Email info@doppelwriter.com and we&apos;ll remove you.
         </p>
       )}
     </main>

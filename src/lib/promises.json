@@ -31,7 +31,7 @@
  },
  {
   "page": "src/app/page.tsx",
-  "sentence": "email enterprise@doppelwriter.com",
+  "sentence": "email info@doppelwriter.com",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "account deletion contact address is the same everywhere"
  },

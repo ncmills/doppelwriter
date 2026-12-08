@@ -74,7 +74,7 @@ describe("promises", () => {
   });
 
   it("account deletion contact address is the same everywhere", () => {
-    const addr = "enterprise@doppelwriter.com";
+    const addr = "info@doppelwriter.com";
     for (const f of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/page.tsx"]) expect(read(f)).toContain(addr);
     // there is no in-app account delete; the copy must not claim one
     expect(read("src/app/page.tsx")).not.toMatch(/from your settings/);

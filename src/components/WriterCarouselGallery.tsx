@@ -6,6 +6,7 @@ import Link from "next/link";
 import { WRITER_PHOTOS } from "@/lib/writer-photos";
 import WriterObjectIcon from "@/components/WriterObjectIcon";
 import HairlineFrame from "./HairlineFrame";
+import { HERO_VOICE_SAMPLES } from "@/lib/voice-samples";
 
 type FeaturedWriter = {
   name: string;
@@ -15,12 +16,11 @@ type FeaturedWriter = {
 
 // Invented pull-quotes in each writer's apparent voice. All fictional.
 //
-// Order matters: the first PAGE_SIZE entries render on the homepage
-// alongside HomepageCinematic's HERO_VOICE_SAMPLES (voice-samples.ts).
-// Keep the first PAGE_SIZE writers disjoint from HERO_VOICE_SAMPLES so the
-// same photo never renders twice on the homepage. See the overlap test
-// below this file's sibling test for the guard.
-export const FEATURED_WRITERS: FeaturedWriter[] = [
+// The homepage also renders HomepageCinematic's HERO_VOICE_SAMPLES (voice-samples.ts)
+// with the same /public/writers photos. The carousel rotates through every
+// entry, so any writer shown in the hero strip is filtered out below; otherwise
+// the same photo renders twice on the page. See WriterCarouselGallery.test.ts.
+const ALL_FEATURED_WRITERS: FeaturedWriter[] = [
   { name: "Carl Sagan", category: "Science", pullQuote: "Write so the kid in the back row can't help looking up." },
   { name: "Seth Godin", category: "Business", pullQuote: "If you can say it in a tweet, don't write the essay." },
   { name: "Tina Fey", category: "Comedy", pullQuote: "Write the joke you'd laugh at alone in the car. The rest is marketing." },
@@ -34,6 +34,11 @@ export const FEATURED_WRITERS: FeaturedWriter[] = [
   { name: "Dr. Seuss", category: "Children's", pullQuote: "A good word is a small bright thing — bring two, just in case." },
   { name: "Warren Buffett", category: "Business", pullQuote: "If a sentence needs a footnote, it needs a rewrite." },
 ];
+
+const HERO_WRITER_NAMES = new Set(HERO_VOICE_SAMPLES.map((s) => s.writer));
+export const FEATURED_WRITERS: FeaturedWriter[] = ALL_FEATURED_WRITERS.filter(
+  (w) => !HERO_WRITER_NAMES.has(w.name),
+);
 
 export const PAGE_SIZE = 4;
 const FOCUS_INTERVAL = 6000;

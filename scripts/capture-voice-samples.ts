@@ -7,6 +7,7 @@
 
 // Env is loaded by shell: `set -a && source .env.local && set +a` before running.
 import Anthropic from "@anthropic-ai/sdk";
+import { CLAUDE_MODEL } from "../src/lib/models";
 import { writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join } from "node:path";
 
@@ -53,7 +54,7 @@ const WRITERS: { name: string; slug: string; system: string }[] = [
 async function captureOne(client: Anthropic, w: typeof WRITERS[number]) {
   console.log(`Capturing ${w.name}…`);
   const response = await client.messages.create({
-    model: "claude-sonnet-4-5",
+    model: CLAUDE_MODEL,
     max_tokens: 1024,
     system: [{ type: "text", text: w.system, cache_control: { type: "ephemeral" } }],
     messages: [{ role: "user", content: BRIEF }],
@@ -71,7 +72,7 @@ async function captureOne(client: Anthropic, w: typeof WRITERS[number]) {
     brief: BRIEF,
     sample: text,
     capturedAt: new Date().toISOString(),
-    model: "claude-sonnet-4-5",
+    model: CLAUDE_MODEL,
   };
 }
 

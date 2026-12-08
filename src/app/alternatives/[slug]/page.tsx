@@ -164,13 +164,6 @@ export default async function AlternativePage({
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">No</td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">140+ curated profiles</td>
                 </tr>
-                <tr>
-                  <td className="px-5 py-4 font-medium">Price</td>
-                  <td className="px-5 py-4 text-[var(--color-fg-muted)]">{alt.competitorPrice}</td>
-                  <td className="px-5 py-4 text-[var(--color-fg-muted)]">
-                    Free (20 edits a month)
-                  </td>
-                </tr>
                 <tr className="bg-[var(--color-surface-raised)]">
                   <td className="px-5 py-4 font-medium">Key limitation</td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">{alt.competitorLimitation}</td>
@@ -187,7 +180,7 @@ export default async function AlternativePage({
             Try DoppelWriter free
           </h2>
           <p className="text-[var(--color-fg-muted)] mb-8">
-            20 uses per month. No credit card. See how your writing sounds when AI actually
+            20 edits a month. No credit card. See how your writing sounds when AI actually
             matches your voice.
           </p>
           <Link

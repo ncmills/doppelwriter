@@ -79,13 +79,13 @@ export default function LandingDemo() {
     <div className="mx-auto max-w-3xl lg:mr-0">
       <div className="bg-[var(--color-surface)] border border-[var(--color-border)]">
         {/* Slug line — the editorial masthead */}
-        <div className="flex items-center justify-between px-5 py-3 border-b border-[var(--color-border)]">
-          <div className="flex items-center gap-3 text-[11px] uppercase tracking-[0.2em] text-[var(--color-fg-muted)]">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 sm:px-5 py-3 border-b border-[var(--color-border)]">
+          <div className="flex items-center gap-2 sm:gap-3 text-[10px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.2em] text-[var(--color-fg-muted)]">
             <span>The Demo</span>
             <span className="h-[1px] w-6 bg-[var(--color-border)]" />
             <span>Live</span>
           </div>
-          <div className="text-[11px] uppercase tracking-[0.2em] text-[var(--color-fg-muted)]">
+          <div className="whitespace-nowrap text-[10px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.2em] text-[var(--color-fg-muted)]">
             <span className="text-[var(--color-brand)]">●</span>{" "}
             Voice: Hemingway
           </div>
