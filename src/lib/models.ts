@@ -1,11 +1,15 @@
 import Anthropic from "@anthropic-ai/sdk";
 
 // Centralized model configuration — change here to update all API calls.
-// claude-sonnet-4-5 is the current production-stable Sonnet (Apr 2026).
-// Bumping requires verifying compatibility with prompt-caching system blocks.
-// Override per-environment via ANTHROPIC_MODEL.
+// claude-sonnet-4-5 was retired 2026-11-30 (API returns 404 not_found_error),
+// which took /api/analyze and the homepage demo down. Model ids live ONLY here.
+// Current ids: https://platform.claude.com/docs/en/models/overview
+// Override per-environment via ANTHROPIC_MODEL (main model only).
 export const CLAUDE_MODEL =
-  process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5";
+  process.env.ANTHROPIC_MODEL || "claude-sonnet-5-5";
+// Cheapest current model, for simple structured-JSON analysis (no prose quality needed).
+export const CLAUDE_MODEL_LIGHT =
+  "claude-haiku-5-5";
 
 // One-line audit hook: log token usage + cache effectiveness from any non-stream
 // `messages.create` response. Stream APIs need to read `usage` from the final

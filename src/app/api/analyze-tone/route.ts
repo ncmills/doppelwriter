@@ -1,6 +1,6 @@
 import { NextRequest } from "next/server";
 import { allowAnon, RateLimitUnavailable } from "@/lib/anon-rate-limit";
-import { CLAUDE_MODEL, getAnthropicClient } from "@/lib/models";
+import { CLAUDE_MODEL_LIGHT, getAnthropicClient } from "@/lib/models";
 import { logLlmUsage } from "@/lib/llm-usage-log";
 import { trackServerEvent } from "@/lib/track";
 
@@ -67,7 +67,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const response = await getAnthropicClient().messages.create({
-      model: CLAUDE_MODEL,
+      model: CLAUDE_MODEL_LIGHT,
       max_tokens: 512,
       messages: [
         {
@@ -84,7 +84,7 @@ ${text}`,
         },
       ],
     });
-    logLlmUsage("/api/analyze-tone", CLAUDE_MODEL, response.usage);
+    logLlmUsage("/api/analyze-tone", CLAUDE_MODEL_LIGHT, response.usage);
 
     const content = response.content[0];
     if (content.type !== "text") {

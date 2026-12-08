@@ -9,6 +9,7 @@ const dbCalls = vi.fn();
 
 vi.mock("@/lib/models", () => ({
   CLAUDE_MODEL: "m",
+  CLAUDE_MODEL_LIGHT: "m",
   getAnthropicClient: () => ({ messages: { create } }),
 }));
 vi.mock("@/lib/anon-rate-limit", () => ({

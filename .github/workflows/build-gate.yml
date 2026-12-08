@@ -36,6 +36,9 @@ jobs:
       - name: promise guard
         run: npx --yes tsx scripts/guard-promises.ts
 
+      - name: no-paid / public copy guard
+        run: node scripts/no-paid-guard.mjs
+
       - name: typecheck
         run: npx tsc --noEmit
 

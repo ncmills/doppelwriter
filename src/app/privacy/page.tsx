@@ -21,7 +21,7 @@ export default function PrivacyPage() {
 
       <main className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-4xl font-bold mb-3 font-[family-name:var(--font-display)]">Privacy Policy</h1>
-        <p className="text-[var(--color-fg-muted)] text-sm mb-12">Last updated: March 2026</p>
+        <p className="text-[var(--color-fg-muted)] text-sm mb-12">Last updated: December 2026</p>
 
         <div className="space-y-10 text-[var(--color-fg-muted)] leading-relaxed">
           <section>
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Payments</h2>
             <p>
-              We use <a href="https://stripe.com/privacy" className="text-[var(--color-brand)] hover:underline" target="_blank" rel="noopener noreferrer">Stripe</a> to process payments for existing subscriptions. DoppelWriter is free and takes no new payments. Your credit card number never touches our servers. Stripe handles all payment data under their own PCI-compliant infrastructure.
+              DoppelWriter is free and takes no payments, so there is no card number for us to hold.
             </p>
           </section>
 
@@ -79,7 +79,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Deleting your data</h2>
             <p>
-              Want everything gone? Email <a href="mailto:enterprise@doppelwriter.com" className="text-[var(--color-brand)] hover:underline">enterprise@doppelwriter.com</a> and we&apos;ll wipe your account, voice profiles, and any associated data. No hoops, no retention period.
+              Want everything gone? Email <a href="mailto:info@doppelwriter.com" className="text-[var(--color-brand)] hover:underline">info@doppelwriter.com</a> and we&apos;ll wipe your account, voice profiles, and any associated data. No hoops, no retention period.
             </p>
           </section>
 

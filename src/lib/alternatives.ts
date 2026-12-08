@@ -3,7 +3,6 @@ export interface Alternative {
   competitor: string;
   tagline: string;
   reasons: { title: string; description: string }[];
-  competitorPrice: string;
   competitorLimitation: string;
 }
 
@@ -18,8 +17,7 @@ export const ALTERNATIVES: Alternative[] = [
       { title: "140+ famous writer voices", description: "Write like Hemingway, Paul Graham, or Obama. ChatGPT can try to imitate, but it doesn't have forensic style profiles." },
       { title: "Purpose-built for writing", description: "ChatGPT is a general-purpose chatbot. DoppelWriter is built specifically for writing — with tracked changes, voice merging, and style analysis." },
     ],
-    competitorPrice: "Free / $20 mo",
-    competitorLimitation: "No voice matching — same AI voice for everyone",
+    competitorLimitation: "General-purpose assistant — no built-in voice profile that learns from your edits",
   },
   {
     slug: "jasper",
@@ -27,11 +25,10 @@ export const ALTERNATIVES: Alternative[] = [
     tagline: "Jasper does brand voice. DoppelWriter does YOUR voice.",
     reasons: [
       { title: "Personal voice, not brand guidelines", description: "Jasper's brand voice is a set of rules you define manually. DoppelWriter extracts your voice automatically from writing samples." },
-      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Jasper starts at $49/month." },
+      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Jasper is a paid tool." },
       { title: "Individual writers, not marketing teams", description: "Jasper is built for content teams producing marketing copy. DoppelWriter is for anyone who writes." },
       { title: "Famous writer voices included", description: "Write like any iconic author. Jasper doesn't offer this." },
     ],
-    competitorPrice: "$49/mo",
     competitorLimitation: "Brand voice only — can't match individual personal writing style",
   },
   {
@@ -44,8 +41,7 @@ export const ALTERNATIVES: Alternative[] = [
       { title: "Full content generation", description: "Grammarly edits what you've written. DoppelWriter can write entire pieces from a brief — in your voice." },
       { title: "Famous writer voices", description: "Write like Hemingway or Joan Didion. Grammarly has no concept of stylistic voice matching." },
     ],
-    competitorPrice: "Free / $12 mo",
-    competitorLimitation: "Grammar and tone only — no voice cloning or content generation",
+    competitorLimitation: "Grammar and tone focus — no persistent voice profile built from your writing",
   },
   {
     slug: "copy-ai",
@@ -54,10 +50,9 @@ export const ALTERNATIVES: Alternative[] = [
     reasons: [
       { title: "Personal voice vs brand templates", description: "Copy.ai uses templates and brand rules. DoppelWriter analyzes your actual writing to capture your unique voice." },
       { title: "Not just for marketing", description: "Copy.ai targets marketing teams. DoppelWriter works for emails, speeches, essays, blog posts — anything you write." },
-      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Copy.ai starts at $49/month." },
+      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Copy.ai is a paid tool." },
       { title: "Forensic voice analysis", description: "DoppelWriter examines 30+ dimensions of your writing. Copy.ai's brand voice is surface-level tone matching." },
     ],
-    competitorPrice: "$49/mo",
     competitorLimitation: "Template-based marketing copy — no personal voice matching",
   },
   {
@@ -70,7 +65,6 @@ export const ALTERNATIVES: Alternative[] = [
       { title: "Famous writer library", description: "140+ iconic writers to write like. Writesonic has no equivalent." },
       { title: "Learns from corrections", description: "Edit DoppelWriter's output and it gets better. Writesonic doesn't learn from your feedback." },
     ],
-    competitorPrice: "$16/mo",
     competitorLimitation: "SEO content focus — no personal voice matching",
   },
   {
@@ -83,7 +77,6 @@ export const ALTERNATIVES: Alternative[] = [
       { title: "Full writing workflow", description: "DoppelWriter handles the entire writing process: draft, edit, revise, export. QuillBot is a single-step tool." },
       { title: "Famous writer voices", description: "Write like any iconic author. QuillBot just paraphrases in generic modes (fluency, formal, simple)." },
     ],
-    competitorPrice: "Free / $10 mo",
     competitorLimitation: "Paraphrasing only — no original content generation or voice matching",
   },
   {
@@ -96,20 +89,18 @@ export const ALTERNATIVES: Alternative[] = [
       { title: "Famous writer voices", description: "140+ iconic writers. Wordtune offers no style matching." },
       { title: "Full generation capability", description: "DoppelWriter creates entire essays, speeches, and emails from a brief. Wordtune only rewrites existing text." },
     ],
-    competitorPrice: "Free / $10 mo",
     competitorLimitation: "Sentence-level rewriting only — no voice cloning or full generation",
   },
   {
     slug: "rytr",
     competitor: "Rytr",
-    tagline: "Rytr is a budget AI writer. DoppelWriter writes like you.",
+    tagline: "Rytr is a template-based AI writer. DoppelWriter writes like you.",
     reasons: [
       { title: "Voice matching changes everything", description: "Rytr generates generic content in preset tones. DoppelWriter learns YOUR voice from samples and writes like you." },
       { title: "Quality over quantity", description: "Rytr focuses on speed and volume. DoppelWriter focuses on voice authenticity — sounding like a real person." },
       { title: "Famous writer library", description: "Write like Hemingway, Paul Graham, or any iconic author. Rytr has no equivalent." },
       { title: "Dynamic learning", description: "DoppelWriter learns from your edits and gets better over time. Rytr stays static." },
     ],
-    competitorPrice: "Free / $9 mo",
     competitorLimitation: "Template-based content — no personal voice matching or learning",
   },
 ];

@@ -68,13 +68,8 @@ describe("promises", () => {
     expect(read("src/lib/style-analyzer.ts")).toMatch(/DELETE FROM writing_samples WHERE user_id = \$\{userId\}/);
   });
 
-  it("cancel goes through the Stripe billing portal", () => {
-    expect(read("src/app/settings/page.tsx")).toContain("/api/stripe/portal");
-    expect(fs.existsSync("src/app/api/stripe/portal/route.ts")).toBe(true);
-  });
-
   it("account deletion contact address is the same everywhere", () => {
-    const addr = "enterprise@doppelwriter.com";
+    const addr = "info@doppelwriter.com";
     for (const f of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/page.tsx"]) expect(read(f)).toContain(addr);
     // there is no in-app account delete; the copy must not claim one
     expect(read("src/app/page.tsx")).not.toMatch(/from your settings/);
