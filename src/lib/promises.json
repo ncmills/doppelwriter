@@ -12,12 +12,6 @@
   "test_name": "analyze route does not require a session"
  },
  {
-  "page": "src/app/privacy/page.tsx",
-  "sentence": "we do not retain your original writing samples",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "profile build purges raw writing samples"
- },
- {
   "page": "src/app/terms/page.tsx",
   "sentence": "you can manage or cancel it anytime in the billing portal under settings",
   "test_file": "src/lib/promises.test.ts",
@@ -66,33 +60,81 @@
   "test_name": "UNPROVEN: we don't claim IP over input or output"
  },
  {
-  "page": "src/app/privacy/page.tsx",
-  "sentence": "we never store the raw content of your messages",
+  "page": "src/app/page.tsx",
+  "sentence": "we build one from what is publicly known of their writing",
   "test_file": "src/lib/promises.test.ts",
-  "test_name": "UNPROVEN: Gmail email content is never stored"
+  "test_name": "writer builder reads web search results, else the model's own knowledge"
+ },
+ {
+  "page": "src/app/page.tsx",
+  "sentence": "close style profile from what is publicly known of their writing",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "writer builder reads web search results, else the model's own knowledge"
+ },
+ {
+  "page": "src/app/privacy/page.tsx",
+  "sentence": "once we've built your voice profile, the raw samples are deleted",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "profile build deletes raw samples and keeps two quoted passages and phrases"
+ },
+ {
+  "page": "src/app/privacy/page.tsx",
+  "sentence": "two short passages quoted from your samples",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "profile build deletes raw samples and keeps two quoted passages and phrases"
+ },
+ {
+  "page": "src/app/privacy/page.tsx",
+  "sentence": "imported emails are stored until your voice profile is rebuilt from them, then deleted",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "gmail import deletes raw emails after the profile rebuild"
  },
  {
   "page": "src/app/create/personal/page.tsx",
-  "sentence": "your emails are never stored",
+  "sentence": "we store them until your voice profile is rebuilt from them, then delete the raw text",
   "test_file": "src/lib/promises.test.ts",
-  "test_name": "UNPROVEN: Gmail email content is never stored"
- },
- {
-  "page": "src/app/page.tsx",
-  "sentence": "we build one from their published work",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "writer builder searches the web for the writer's published work"
- },
- {
-  "page": "src/app/page.tsx",
-  "sentence": "close style profile from their published work",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "writer builder searches the web for the writer's published work"
+  "test_name": "gmail import deletes raw emails after the profile rebuild"
  },
  {
   "page": "src/lib/blog-posts.ts",
-  "sentence": "you can delete your data at any time",
+  "sentence": "to have your data deleted, email enterprise@doppelwriter.com",
   "test_file": "src/lib/promises.test.ts",
-  "test_name": "users can delete their own drafts, samples and favorites in-app"
+  "test_name": "account deletion contact address is the same everywhere"
+ },
+ {
+  "page": "src/app/page.tsx",
+  "sentence": "email enterprise@doppelwriter.com and we'll delete it",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "UNPROVEN: account and data deletion by email is a manual process"
+ },
+ {
+  "page": "src/app/how-it-works/page.tsx",
+  "sentence": "email enterprise@doppelwriter.com and we'll delete all of it",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "UNPROVEN: account and data deletion by email is a manual process"
+ },
+ {
+  "page": "src/app/privacy/page.tsx",
+  "sentence": "we'll wipe your account, voice profiles, and any associated data. no hoops, no retention period",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "UNPROVEN: account and data deletion by email is a manual process"
+ },
+ {
+  "page": "src/app/terms/page.tsx",
+  "sentence": "you can delete your account at any time by emailing",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "UNPROVEN: account and data deletion by email is a manual process"
+ },
+ {
+  "page": "src/lib/niches.ts",
+  "sentence": "we never train on your data or share it",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "UNPROVEN: we don't use your content to train models"
+ },
+ {
+  "page": "src/lib/niches.ts",
+  "sentence": "encrypted and isolated per account",
+  "test_file": "src/lib/promises.test.ts",
+  "test_name": "UNPROVEN: uploaded samples are encrypted"
  }
 ]
