@@ -50,7 +50,7 @@ export const ALTERNATIVES: Alternative[] = [
     reasons: [
       { title: "Personal voice vs brand templates", description: "Copy.ai uses templates and brand rules. DoppelWriter analyzes your actual writing to capture your unique voice." },
       { title: "Not just for marketing", description: "Copy.ai targets marketing teams. DoppelWriter works for emails, speeches, essays, blog posts — anything you write." },
-      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month. Copy.ai is a paid tool." },
+      { title: "Free to use", description: "DoppelWriter is free, with 20 edits a month." },
       { title: "Forensic voice analysis", description: "DoppelWriter examines 30+ dimensions of your writing. Copy.ai's brand voice is surface-level tone matching." },
     ],
     competitorLimitation: "Template-based marketing copy — no personal voice matching",
