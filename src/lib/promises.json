@@ -19,12 +19,6 @@
  },
  {
   "page": "src/app/terms/page.tsx",
-  "sentence": "you can manage or cancel it anytime in the billing portal under settings",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "cancel goes through the Stripe billing portal"
- },
- {
-  "page": "src/app/terms/page.tsx",
   "sentence": "you can delete your account at any time by emailing",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "account deletion contact address is the same everywhere"

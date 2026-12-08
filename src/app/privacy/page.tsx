@@ -51,7 +51,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Payments</h2>
             <p>
-              DoppelWriter is free and takes no payments. We do not ask for or store a credit card number.
+              DoppelWriter is free and takes no payments, so there is no card number for us to hold.
             </p>
           </section>
 
