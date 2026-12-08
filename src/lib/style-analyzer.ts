@@ -1,4 +1,4 @@
-import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { sql } from "./db";
 import { CLAUDE_MODEL, getAnthropicClient } from "./models";
@@ -109,6 +109,7 @@ export async function analyzeAndCategorize(userId: string): Promise<{
 
     const response = await callWithRetry(() => client.messages.create({
       model: CLAUDE_MODEL,
+      ...NO_THINKING_SONNET,
       max_tokens: 4096,
       messages: [
         {
@@ -219,6 +220,7 @@ export async function generateProfile(profileId: number): Promise<void> {
   // Step 1: Extract multi-layer profile
   const profileResponse = await callWithRetry(() => client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 4096,
     messages: [
       {
@@ -278,6 +280,7 @@ Respond with JSON only:
   // Step 2: Select best exemplar passages
   const exemplarResponse = await callWithRetry(() => client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 2048,
     messages: [
       {

@@ -1,4 +1,4 @@
-import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 // Server-only module — imports Anthropic SDK, must not be imported from client components.
 // For writer data (CURATED_WRITERS, CATEGORIES), import from "./writer-data" instead.
 
@@ -31,6 +31,7 @@ export async function buildWriterProfile(
   // Step 1: Extract structured multi-layer profile (same format as personal voices)
   const profileResponse = await client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 4096,
     messages: [
       {
@@ -135,6 +136,7 @@ async function fetchRealContent(writerName: string): Promise<{ content: string; 
 async function synthesizeFromKnowledge(writerName: string): Promise<string> {
   const response = await client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 4096,
     messages: [
       {

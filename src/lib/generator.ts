@@ -1,4 +1,4 @@
-import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "./models";
 import { logLlmUsage, logLlmStreamUsage } from "./llm-usage-log";
@@ -40,6 +40,7 @@ BRIEF: ${brief}`;
 
   const stream = client.messages.stream({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 8192,
     system: [
       { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
@@ -67,6 +68,7 @@ async function* generateLongForm(
   // Step 1: Generate an outline (neutral prompt — outlining is structural, not voice work)
   const outlineResponse = await client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 1024,
     messages: [
       {
@@ -118,6 +120,7 @@ Write ~${wordsPerSection} words. Maintain the voice and flow. Write ONLY the con
 
     const stream = client.messages.stream({
       model: CLAUDE_MODEL,
+      ...NO_THINKING_SONNET,
       max_tokens: 2048,
       system: [
         { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
@@ -149,6 +152,7 @@ Write ~${wordsPerSection} words. Maintain the voice and flow. Write ONLY the con
 export async function research(query: string): Promise<string> {
   const response = await client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 4096,
     messages: [
       {
