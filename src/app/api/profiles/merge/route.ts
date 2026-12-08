@@ -1,4 +1,4 @@
-import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { sql } from "@/lib/db";
@@ -56,6 +56,7 @@ export async function POST(request: NextRequest) {
 
   const response = await getAnthropicClient().messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 3000,
     messages: [
       {

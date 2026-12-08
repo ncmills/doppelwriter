@@ -27,6 +27,11 @@ export function firstTextBlock(
 // (it wants "between_tools"), so Sonnet calls send neither.
 export const NO_THINKING = { thinking: { type: "disabled" as const } };
 
+// Sonnet 5.5 thinks adaptively (observed: [thinking,text] with a system prompt) and
+// rejects {type:"disabled"}; "between_tools" is its off switch. Not yet in SDK 0.79
+// types, hence the cast. Proven with real create + stream calls (RF1208J).
+export const NO_THINKING_SONNET = { thinking: { type: "between_tools" } } as unknown as typeof NO_THINKING;
+
 type StopLike = { stop_reason?: string | null } | null | undefined;
 
 // Log (never throw) when the model ran out of budget. Returns true if it did.

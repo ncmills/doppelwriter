@@ -1,4 +1,4 @@
-import { firstTextBlock, warnIfTruncated } from "@/lib/model-text";
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 import Anthropic from "@anthropic-ai/sdk";
 import { diffWords } from "diff";
 import { sql } from "./db";
@@ -50,6 +50,7 @@ ${cleanDraft}`;
 
   const stream = client.messages.stream({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 8192,
     system: [
       { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
@@ -75,6 +76,7 @@ export async function* reviseDraft(
 
   const stream = client.messages.stream({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 8192,
     system: [
       { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
@@ -120,6 +122,7 @@ export async function recordCorrection(
   try {
     const analysis = await client.messages.create({
       model: CLAUDE_MODEL,
+      ...NO_THINKING_SONNET,
       max_tokens: 300,
       messages: [
         {

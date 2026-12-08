@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { NO_THINKING_SONNET } from "@/lib/model-text";
 import { allowAnon, RateLimitUnavailable } from "@/lib/anon-rate-limit";
 import { sql } from "@/lib/db";
 import Anthropic from "@anthropic-ai/sdk";
@@ -78,6 +79,7 @@ export async function POST(request: NextRequest) {
       try {
         const response = await client.messages.stream({
           model: CLAUDE_MODEL,
+          ...NO_THINKING_SONNET,
           max_tokens: 300,
           system: [
             { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
