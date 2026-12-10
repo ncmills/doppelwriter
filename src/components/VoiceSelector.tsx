@@ -1,5 +1,6 @@
 "use client";
 
+import { requestVoiceBuild } from "@/lib/voice-build-client";
 import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import WriterAvatar from "./WriterAvatar";
@@ -32,7 +33,7 @@ export default function VoiceSelector({ selectedId, selectedName, onSelect, open
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState<string | null>(null);
   const [building, setBuilding] = useState<string | null>(null);
-  const [buildError, setBuildError] = useState<{ name: string; reason: string } | null>(null);
+  const [buildError, setBuildError] = useState<{ name: string; reason: string; verify?: boolean } | null>(null);
 
   const load = useCallback(async () => {
     const [profilesRes, writersRes] = await Promise.all([
@@ -56,15 +57,15 @@ export default function VoiceSelector({ selectedId, selectedName, onSelect, open
 
   const handleBuild = async (name: string) => {
     setBuilding(name);
-    const res = await fetch("/api/writers/build", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ writerName: name, isCurated: true }),
-    });
-    if (res.ok) {
-      const { profileId } = await res.json();
-      onSelect(profileId, name);
+    setBuildError(null);
+    const result = await requestVoiceBuild(name, true);
+    if (result.ok) {
+      onSelect(result.profileId, name);
       onClose();
+    } else {
+      // Keep the picker open and show the server's message (e.g. verify your email).
+      setSearch(name);
+      setBuildError({ name, reason: result.message, verify: result.verify });
     }
     setBuilding(null);
   };
@@ -82,21 +83,14 @@ export default function VoiceSelector({ selectedId, selectedName, onSelect, open
   const handleAddWriter = async (name: string) => {
     setBuilding(name);
     setBuildError(null);
-    try {
-      const res = await fetch("/api/writers/build", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ writerName: name, isCurated: false }),
-      });
-      if (res.ok) {
-        const { profileId } = await res.json();
-        onSelect(profileId, name);
-        onClose();
-      } else {
-        setBuildError({ name, reason: `We couldn\u2019t find enough published writing for \u201c${name}\u201d to build an accurate voice. You can build it yourself by uploading their writing.` });
-      }
-    } catch {
-      setBuildError({ name, reason: "Connection error. Please try again." });
+    const result = await requestVoiceBuild(name, false);
+    if (result.ok) {
+      onSelect(result.profileId, name);
+      onClose();
+    } else if (result.verify || result.message.startsWith("Connection")) {
+      setBuildError({ name, reason: result.message, verify: result.verify });
+    } else {
+      setBuildError({ name, reason: `We couldn\u2019t find enough published writing for \u201c${name}\u201d to build an accurate voice. You can build it yourself by uploading their writing.` });
     }
     setBuilding(null);
   };
@@ -237,10 +231,10 @@ export default function VoiceSelector({ selectedId, selectedName, onSelect, open
                   {buildError?.name === search ? (
                     <div className="space-y-3">
                       <p className="text-[var(--color-fg-muted)] text-sm">{buildError.reason}</p>
-                      <a href={`/create/personal?name=${encodeURIComponent(search)}`}
+                      {!buildError.verify && <a href={`/create/personal?name=${encodeURIComponent(search)}`}
                         className="inline-block px-5 py-2.5 bg-[var(--color-fg)] text-[var(--color-surface)] hover:bg-[var(--color-brand)] uppercase tracking-[0.15em] text-xs font-medium transition-colors">
                         Upload {search}&apos;s writing to build their voice
-                      </a>
+                      </a>}
                     </div>
                   ) : (
                     <div>
