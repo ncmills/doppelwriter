@@ -3,6 +3,7 @@ import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { sql } from "./db";
+import { isGoogleEmailVerified } from "./google-verified";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [
@@ -52,24 +53,28 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   },
   session: { strategy: "jwt" },
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({ user, account, profile }) {
       // Handle Google OAuth — create or link user, store tokens
       if (account?.provider === "google" && user.email) {
         const db = sql();
         const existing = await db`SELECT id FROM users WHERE email = ${user.email}`;
+        // Google has already proven mailbox ownership; do not make these users re-verify (the
+        // email gate 403s unverified free users). Only an explicit email_verified === true counts.
+        const gVerified = isGoogleEmailVerified(profile);
 
         if (existing.length === 0) {
           // Create new user from Google
           const bcryptLib = await import("bcryptjs");
           const randomPass = await bcryptLib.hash(crypto.randomUUID(), 10);
           await db`
-            INSERT INTO users (email, name, password_hash, google_access_token, google_refresh_token, google_token_expiry)
-            VALUES (${user.email}, ${user.name || null}, ${randomPass}, ${account.access_token || null}, ${account.refresh_token || null}, ${account.expires_at ? String(account.expires_at * 1000) : null})
+            INSERT INTO users (email, name, password_hash, email_verified, google_access_token, google_refresh_token, google_token_expiry)
+            VALUES (${user.email}, ${user.name || null}, ${randomPass}, ${gVerified}, ${account.access_token || null}, ${account.refresh_token || null}, ${account.expires_at ? String(account.expires_at * 1000) : null})
           `;
         } else {
           // Update tokens for existing user
           await db`
             UPDATE users SET
+              email_verified = email_verified OR ${gVerified},
               google_access_token = ${account.access_token || null},
               google_refresh_token = COALESCE(${account.refresh_token || null}, google_refresh_token),
               google_token_expiry = ${account.expires_at ? String(account.expires_at * 1000) : null}
