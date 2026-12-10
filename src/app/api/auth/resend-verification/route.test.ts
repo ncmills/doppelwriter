@@ -70,6 +70,24 @@ describe("POST /api/auth/resend-verification", () => {
     expect(res.status).toBe(429);
     expect(sendVerificationEmail).toHaveBeenCalledTimes(1);
   });
+  it("hour cap: 5 sends spaced past the minute window pass, the 6th is 429 with no email", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      const t0 = new Date("2026-01-01T00:00:00Z").getTime();
+      for (let i = 0; i < 5; i++) {
+        vi.setSystemTime(t0 + i * 2 * 60_000);
+        const ok = await POST();
+        expect(ok.status).toBe(200);
+      }
+      expect(sendVerificationEmail).toHaveBeenCalledTimes(5);
+      vi.setSystemTime(t0 + 5 * 2 * 60_000);
+      const res = await POST();
+      expect(res.status).toBe(429);
+      expect(sendVerificationEmail).toHaveBeenCalledTimes(5);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
   it("limiter store down: fails closed, no email", async () => {
     failStore = true;
     const res = await POST();
