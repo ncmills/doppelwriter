@@ -95,11 +95,6 @@ h1, h2, h3, .display {
   max-width: 100%;
   overflow-x: auto;
 }
-.prose table {
-  display: block;
-  max-width: 100%;
-  overflow-x: auto;
-}
 
 /* Subtle page-load fade — no transform */
 main {
