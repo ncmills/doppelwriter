@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-let rows: { key: string; created_at: string }[] = [];
+let rows: { key: string; route: string; created_at: string }[] = [];
 let limiterDown = false;
 let userLookups = 0;
 
@@ -10,9 +10,9 @@ vi.mock("@/lib/db", () => ({
     if (/anon_usage/i.test(text)) {
       if (limiterDown) throw new Error("connection refused");
       if (/CREATE (TABLE|INDEX)/i.test(text)) return [];
-      if (/INSERT/i.test(text)) { rows.push({ key: values[0] as string, created_at: values[2] as string }); return []; }
-      const [hourAgo, dayAgo, key] = values as string[];
-      const mine = rows.filter((r) => r.key === key);
+      if (/INSERT/i.test(text)) { rows.push({ key: values[0] as string, route: values[1] as string, created_at: values[2] as string }); return []; }
+      const [hourAgo, dayAgo, key, routeFilter] = values as string[];
+      const mine = rows.filter((r) => r.key === key && (routeFilter == null || r.route === routeFilter));
       return [{ hourly: mine.filter((r) => r.created_at > hourAgo).length, daily: mine.filter((r) => r.created_at > dayAgo).length }];
     }
     if (/FROM users/i.test(text)) { userLookups++; return []; }
@@ -55,5 +55,14 @@ describe("forgot-password limiter", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ ok: true });
     expect(userLookups).toBe(5);
+  });
+  it("other routes' rows for the same IP do not count against it", async () => {
+    const { anonKey } = await import("@/lib/anon-rate-limit");
+    const key = anonKey(req().headers);
+    const now = new Date().toISOString();
+    for (let i = 0; i < 30; i++) rows.push({ key, route: "analyze-tone", created_at: now });
+    const res = await post();
+    expect(res.status).toBe(200);
+    expect(userLookups).toBe(1);
   });
 });

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-let rows: { key: string; created_at: string }[] = [];
+let rows: { key: string; route: string; created_at: string }[] = [];
 let limiterDown = false;
 let inserts = 0;
 
@@ -11,9 +11,9 @@ vi.mock("@/lib/db", () => ({
     if (/anon_usage/i.test(text)) {
       if (limiterDown) throw new Error("connection refused");
       if (/CREATE (TABLE|INDEX)/i.test(text)) return [];
-      if (/INSERT/i.test(text)) { rows.push({ key: values[0] as string, created_at: values[2] as string }); return []; }
-      const [hourAgo, dayAgo, key] = values as string[];
-      const mine = rows.filter((r) => r.key === key);
+      if (/INSERT/i.test(text)) { rows.push({ key: values[0] as string, route: values[1] as string, created_at: values[2] as string }); return []; }
+      const [hourAgo, dayAgo, key, routeFilter] = values as string[];
+      const mine = rows.filter((r) => r.key === key && (routeFilter == null || r.route === routeFilter));
       return [{ hourly: mine.filter((r) => r.created_at > hourAgo).length, daily: mine.filter((r) => r.created_at > dayAgo).length }];
     }
     if (/email_captures/i.test(text)) { inserts++; return [{ id: inserts }]; }

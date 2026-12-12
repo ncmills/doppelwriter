@@ -101,9 +101,13 @@ export async function allowAnon(
   headers: Headers,
   route: string,
   now: Date = new Date(),
+  perRoute = false,
 ): Promise<AnonVerdict> {
   const key = anonKey(headers);
   const cap = ANON_LIMITS[route] ?? FALLBACK_LIMIT;
+  // AI routes keep their historic cross-route count (null = no route filter);
+  // the abuse limiters (perRoute) count only their own route's rows.
+  const routeFilter: string | null = perRoute ? route : null;
   try {
     const db = sql();
     await ensureSchema(db);
@@ -112,7 +116,7 @@ export async function allowAnon(
       SELECT
         COUNT(*) FILTER (WHERE created_at > ${new Date(now.getTime() - 3600_000).toISOString()})::int AS hourly,
         COUNT(*) FILTER (WHERE created_at > ${new Date(now.getTime() - 86_400_000).toISOString()})::int AS daily
-      FROM anon_usage WHERE key = ${key}
+      FROM anon_usage WHERE key = ${key} AND (${routeFilter}::text IS NULL OR route = ${routeFilter})
     `;
     const hourly = row?.hourly ?? 0;
     const daily = row?.daily ?? 0;
@@ -131,7 +135,7 @@ export async function allowAnon(
  */
 export async function allowAnonFailOpen(headers: Headers, route: string): Promise<boolean> {
   try {
-    return (await allowAnon(headers, route)).allowed;
+    return (await allowAnon(headers, route, new Date(), true)).allowed;
   } catch {
     return true;
   }
