@@ -3,7 +3,8 @@ import { SiteFooter } from "@/components/SiteFooter";
 import Link from "next/link";
 import Image from "next/image";
 import { CURATED_WRITERS, CATEGORIES } from "@/lib/writer-builder";
-import { WRITER_PHOTOS } from "@/lib/writer-photos";
+import { resolveWriterPhoto } from "@/lib/writer-photo";
+import WriterAvatar from "@/components/WriterAvatar";
 import WriterObjectIcon from "@/components/WriterObjectIcon";
 import { USE_CASES } from "@/lib/use-cases";
 import { JsonLd } from "@/components/JsonLd";
@@ -176,10 +177,13 @@ function CategoryHubPage({ categoryId }: { categoryId: string }) {
             <Link
               key={w.name}
               href={`/write-like/${writerSlug(w.name)}`}
-              className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)]"
+              className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)] flex gap-3 items-start"
             >
-              <p className="font-medium mb-1">{w.name}</p>
-              <p className="text-sm text-[var(--color-fg-muted)] line-clamp-2">{w.bio}</p>
+              <WriterAvatar name={w.name} size={48} alt={w.name} />
+              <div className="min-w-0">
+                <p className="font-medium mb-1">{w.name}</p>
+                <p className="text-sm text-[var(--color-fg-muted)] line-clamp-2">{w.bio}</p>
+              </div>
             </Link>
           ))}
         </div>
@@ -281,10 +285,10 @@ function WriterPage({ writer, slug }: { writer: (typeof CURATED_WRITERS)[number]
 
         {/* Hero — portrait + writer info, with curtain reveal on first paint */}
         <div className="writer-hero grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-6 sm:gap-10 mb-10">
-          {WRITER_PHOTOS[writer.name] ? (
+          {resolveWriterPhoto(writer.name) ? (
             <div className="writer-hero-portrait relative aspect-[4/5] overflow-hidden bg-[var(--color-surface-raised)] border border-[var(--color-border)]">
               <Image
-                src={WRITER_PHOTOS[writer.name]}
+                src={resolveWriterPhoto(writer.name)!}
                 alt={`Portrait of ${writer.name}`}
                 fill
                 sizes="(max-width: 640px) 100vw, 220px"
