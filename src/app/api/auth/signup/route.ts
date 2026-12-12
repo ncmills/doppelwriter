@@ -87,6 +87,7 @@ export async function POST(request: NextRequest) {
   }
 
   await trackServerEvent("signup", { method: "email", ref: ref || null }, user.id);
+  await trackServerEvent("signup_completed", { method: "email" }, user.id);
 
   return NextResponse.json({ id: user.id, email: user.email, needsVerification: true });
 }

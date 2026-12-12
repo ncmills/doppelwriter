@@ -13,7 +13,7 @@ vi.mock("@/lib/usage", () => ({
   logUsage: vi.fn(),
   verifyProfileAccess: (...a: unknown[]) => verifyProfileAccess(...a),
 }));
-vi.mock("@/lib/track", () => ({ trackServerEvent: vi.fn() }));
+vi.mock("@/lib/track", () => ({ trackServerEvent: vi.fn(), trackFirstGenerationOnce: vi.fn() }));
 vi.mock("@/lib/generator", () => ({ generateDraft: (...a: unknown[]) => generateDraft(...a) }));
 vi.mock("@/lib/editor", () => ({ editDraft: (...a: unknown[]) => editDraft(...a) }));
 
