@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { sql } from "@/lib/db";
 import { sendOrThrow } from "@/lib/email";
+import { allowAnonFailOpen } from "@/lib/anon-rate-limit";
 
 export async function POST(req: Request) {
   let email: string;
@@ -12,6 +13,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
   if (!email) return NextResponse.json({ error: "Email required" }, { status: 400 });
+
+  // Over the limit: the same non-enumerating success the route already returns
+  // for unknown emails. Fails OPEN if the limiter store is unreachable.
+  if (!(await allowAnonFailOpen(req.headers, "forgot-password"))) {
+    return NextResponse.json({ ok: true });
+  }
 
   const db = sql();
 
