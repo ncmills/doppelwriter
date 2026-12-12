@@ -3,6 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   async redirects() {
     return [
+      // /writers has no route: the auth middleware sent it to /login. Point it at the public index.
+      { source: "/writers", destination: "/write-like", permanent: false },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.doppelwriter.com" }],
