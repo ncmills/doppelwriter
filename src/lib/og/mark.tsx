@@ -8,7 +8,7 @@ const D_PATH =
 
 export function OgMark({ size = 36 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32">
+    <svg width={size} height={size} viewBox="0 0 32 32" style={{ marginRight: 12 }}>
       <rect width="32" height="32" rx="7.5" fill="#c2410c" />
       <path
         d={D_PATH}

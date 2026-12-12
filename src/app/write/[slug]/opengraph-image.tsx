@@ -51,8 +51,8 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
           <span style={{ fontSize: "20px", fontWeight: 700, letterSpacing: "-0.02em", textTransform: "none" }}>
             Sand &amp; Ember
           </span>
-          <span style={{ color: "#6b6358" }}>
-            <OgMark size={28} />{"  "}Writing Tools
+          <span style={{ color: "#6b6358", display: "flex", alignItems: "center" }}>
+            <OgMark size={28} />Writing Tools
           </span>
         </div>
 
