@@ -81,7 +81,8 @@ export async function POST(request: NextRequest) {
   // Send verification email (non-blocking — don't fail signup if email fails)
   try {
     await sendVerificationEmail(user.email, user.id);
-  } catch {
+  } catch (err) {
+    console.error("verification email failed", err);
     // Email sending failed — user can still log in, will be prompted to verify later
   }
 
