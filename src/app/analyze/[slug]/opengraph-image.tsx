@@ -107,13 +107,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
           <div
             style={{
+              display: "flex",
+              alignItems: "center",
               fontSize: 14,
               color: "#6b6358",
               textTransform: "uppercase" as const,
               letterSpacing: "0.25em",
             }}
           >
-            <OgMark size={28} />{"  "}Writing Voice Analysis
+            <OgMark size={28} />Writing Voice Analysis
           </div>
         </div>
 
