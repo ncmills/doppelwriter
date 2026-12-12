@@ -303,8 +303,9 @@ Repo-wide there were **five** different DoppelWriter marks before this pass: the
 two slabs (header), the two slabs again (favicon), a "DW" ligature
 (`public/logo/dw-mark.svg`), that ligature again inline in the OG masthead
 beside the words "Sand & Ember" — the palette's internal name, not the product's
-— and `public/og-image.png`, a pre-rebrand black-and-amber card with no mark at
-all, still serving every `/vs/*`, `/for/*` and `/write-like` page.
+— and `public/og-image.png`, a pre-rebrand black-and-amber card (the file now
+carries the double-struck D), still serving every `/vs/*`, `/for/*` and
+`/write-like` page.
 
 **One geometry (`D_PATH`), five files. Change them in the same commit:**
 
