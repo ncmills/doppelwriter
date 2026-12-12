@@ -50,7 +50,7 @@ export const ANON_LIMITS: Record<string, { hourly: number; daily: number }> = {
   "analyze-tone": { hourly: 10, daily: 40 },
   // Abuse limiters on non-AI routes (SWEEP-0805 (7)); these use allowAnonFailOpen.
   "forgot-password": { hourly: 5, daily: 20 },
-  subscribe: { hourly: 10, daily: 40 },
+  "email-capture": { hourly: 10, daily: 40 },
 };
 const FALLBACK_LIMIT = { hourly: 3, daily: 12 };
 

@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
 
     // Over the limit: the route's existing silent no-op success (the same one
     // reserved test emails get). Fails OPEN if the limiter store is unreachable.
-    if (!(await allowAnonFailOpen(req.headers, "subscribe"))) {
+    if (!(await allowAnonFailOpen(req.headers, "email-capture"))) {
       return NextResponse.json({ success: true, isNew: false });
     }
 
