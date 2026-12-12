@@ -6,6 +6,7 @@ import { CURATED_WRITERS } from "@/lib/writer-builder";
 import { CATEGORIES } from "@/lib/writer-data";
 import { JsonLd } from "@/components/JsonLd";
 import Logo from "@/components/Logo";
+import WriterAvatar from "@/components/WriterAvatar";
 
 export const metadata: Metadata = {
   title: "Write Like Famous Authors — 140+ AI Voice Profiles",
@@ -134,14 +135,17 @@ export default function WriteLikeIndexPage() {
                 <Link
                   key={writer.name}
                   href={`/write-like/${writerSlug(writer.name)}`}
-                  className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)] group"
+                  className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)] group flex gap-3 items-start"
                 >
-                  <p className="font-medium group-hover:text-[var(--color-brand)] transition-colors mb-1">
-                    {writer.name}
-                  </p>
-                  <p className="text-[var(--color-fg-muted)] text-sm leading-relaxed line-clamp-2">
-                    {writer.bio}
-                  </p>
+                  <WriterAvatar name={writer.name} size={48} alt={writer.name} />
+                  <div className="min-w-0">
+                    <p className="font-medium group-hover:text-[var(--color-brand)] transition-colors mb-1">
+                      {writer.name}
+                    </p>
+                    <p className="text-[var(--color-fg-muted)] text-sm leading-relaxed line-clamp-2">
+                      {writer.bio}
+                    </p>
+                  </div>
                 </Link>
               ))}
             </div>

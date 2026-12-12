@@ -1,17 +1,19 @@
 "use client";
 
 import Image from "next/image";
-import { WRITER_PHOTOS } from "@/lib/writer-photos";
+import { resolveWriterPhoto } from "@/lib/writer-photo";
 import WriterObjectIcon from "./WriterObjectIcon";
 
 export default function WriterAvatar({
   name,
   size = 40,
+  alt,
 }: {
   name: string;
   size?: number;
+  alt?: string;
 }) {
-  const url = WRITER_PHOTOS[name];
+  const url = resolveWriterPhoto(name);
 
   if (!url) {
     return (
@@ -28,7 +30,7 @@ export default function WriterAvatar({
   return (
     <Image
       src={url}
-      alt={`Portrait of ${name}`}
+      alt={alt ?? `Portrait of ${name}`}
       width={size}
       height={size}
       className="object-cover shrink-0 bg-[var(--color-surface-raised)] duotone"
