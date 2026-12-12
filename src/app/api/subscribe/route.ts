@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "@/lib/db";
 import { sendOrThrow } from "@/lib/email";
+import { allowAnonFailOpen } from "@/lib/anon-rate-limit";
 import { isReservedTestEmail } from "@/lib/signup-protection";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -22,6 +23,12 @@ export async function POST(req: NextRequest) {
     // Keep RFC-2606/6761 reserved test domains and disposables out of the
     // marketing lead-capture table. Report success so probes learn nothing.
     if (isReservedTestEmail(cleanEmail)) {
+      return NextResponse.json({ success: true, isNew: false });
+    }
+
+    // Over the limit: the route's existing silent no-op success (the same one
+    // reserved test emails get). Fails OPEN if the limiter store is unreachable.
+    if (!(await allowAnonFailOpen(req.headers, "subscribe"))) {
       return NextResponse.json({ success: true, isNew: false });
     }
 

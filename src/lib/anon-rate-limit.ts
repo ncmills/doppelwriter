@@ -48,6 +48,9 @@ export const ANON_LIMITS: Record<string, { hourly: number; daily: number }> = {
   demo: { hourly: 3, daily: 12 },
   analyze: { hourly: 5, daily: 20 },
   "analyze-tone": { hourly: 10, daily: 40 },
+  // Abuse limiters on non-AI routes (SWEEP-0805 (7)); these use allowAnonFailOpen.
+  "forgot-password": { hourly: 5, daily: 20 },
+  subscribe: { hourly: 10, daily: 40 },
 };
 const FALLBACK_LIMIT = { hourly: 3, daily: 12 };
 
@@ -118,6 +121,19 @@ export async function allowAnon(
     return { allowed: true, hourly, daily };
   } catch (e) {
     throw new RateLimitUnavailable(e);
+  }
+}
+
+/**
+ * For routes where the limiter guards abuse, not spend (forgot-password,
+ * subscribe): a broken limiter store must not take the route down, so any
+ * limiter error ALLOWS the request. Returns true when the request may proceed.
+ */
+export async function allowAnonFailOpen(headers: Headers, route: string): Promise<boolean> {
+  try {
+    return (await allowAnon(headers, route)).allowed;
+  } catch {
+    return true;
   }
 }
 
