@@ -16,7 +16,7 @@
  * a dark browser tab it disappeared and the mark became a single orange tally,
  * losing the one idea it existed to carry.
  *
- * Kept in sync by hand with `src/app/icon.svg`, `src/app/apple-icon.tsx` and
+ * Kept in sync by hand with `src/app/icon.svg`, `src/app/apple-icon.png` and
  * the masthead in `src/app/opengraph-image.tsx`. Change them in the same commit.
  */
 
