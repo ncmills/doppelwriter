@@ -184,6 +184,10 @@ function getUseCase(slug: string) {
   return USE_CASES.find((u) => u.slug === slug);
 }
 
+// Every valid slug is prerendered below; anything else 404s at routing, before
+// write/loading.tsx can stream a 200 (soft 404, SWEEP-0505 5d).
+export const dynamicParams = false;
+
 export function generateStaticParams() {
   return USE_CASES.map((u) => ({ slug: u.slug }));
 }
