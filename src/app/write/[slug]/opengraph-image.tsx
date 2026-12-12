@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OgMark } from "@/lib/og/mark";
 import { getOgFont } from "@/lib/og/font";
 import { USE_CASES } from "@/lib/use-cases";
 
@@ -51,7 +52,7 @@ export default async function OGImage({ params }: { params: Promise<{ slug: stri
             Sand &amp; Ember
           </span>
           <span style={{ color: "#6b6358" }}>
-            <div style={{ width: 14, height: 14, borderRadius: 9999, background: "#c2410c", display: "flex" }} />{"  "}Writing Tools
+            <OgMark size={28} />{"  "}Writing Tools
           </span>
         </div>
 

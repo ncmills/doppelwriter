@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OgMark } from "@/lib/og/mark";
 import { getOgFont } from "@/lib/og/font";
 import { CURATED_WRITERS, CATEGORIES } from "@/lib/writer-data";
 
@@ -50,7 +51,7 @@ function OGShell({ title, subtitle, fontData }: { title: string; subtitle: strin
           Sand &amp; Ember
         </span>
         <span style={{ color: "#6b6358" }}>
-          <div style={{ width: 14, height: 14, borderRadius: 9999, background: "#c2410c", display: "flex" }} />{"  "}Voice Library
+          <OgMark size={28} />{"  "}Voice Library
         </span>
       </div>
 
