@@ -1,3 +1,4 @@
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 export interface Alternative {
   slug: string;
   competitor: string;
@@ -14,7 +15,7 @@ export const ALTERNATIVES: Alternative[] = [
     reasons: [
       { title: "Voice matching, not generic output", description: "ChatGPT uses one voice for everyone. DoppelWriter analyzes YOUR writing and generates content that matches your rhythm, vocabulary, and personality." },
       { title: "Learns from your edits", description: "When you correct DoppelWriter's output, it remembers. ChatGPT starts from scratch every conversation." },
-      { title: "140+ famous writer voices", description: "Write like Hemingway, Paul Graham, or Obama. ChatGPT can try to imitate, but it doesn't have forensic style profiles." },
+      { title: `${WRITER_PROFILE_COUNT} famous writer voices`, description: "Write like Hemingway, Paul Graham, or Obama. ChatGPT can try to imitate, but it doesn't have forensic style profiles." },
       { title: "Purpose-built for writing", description: "ChatGPT is a general-purpose chatbot. DoppelWriter is built specifically for writing — with tracked changes, voice merging, and style analysis." },
     ],
     competitorLimitation: "General-purpose assistant — no built-in voice profile that learns from your edits",
@@ -62,7 +63,7 @@ export const ALTERNATIVES: Alternative[] = [
     reasons: [
       { title: "Voice authenticity vs content volume", description: "Writesonic optimizes for SEO and speed. DoppelWriter optimizes for sounding like a real person — you." },
       { title: "Personal voice cloning", description: "Upload your writing samples and DoppelWriter learns your voice. Writesonic offers generic tone selectors." },
-      { title: "Famous writer library", description: "140+ iconic writers to write like. Writesonic has no equivalent." },
+      { title: "Famous writer library", description: `${WRITER_PROFILE_COUNT} iconic writers to write like. Writesonic has no equivalent.` },
       { title: "Learns from corrections", description: "Edit DoppelWriter's output and it gets better. Writesonic doesn't learn from your feedback." },
     ],
     competitorLimitation: "SEO content focus — no personal voice matching",
@@ -86,7 +87,7 @@ export const ALTERNATIVES: Alternative[] = [
     reasons: [
       { title: "Whole-document voice, not sentence-level", description: "Wordtune suggests sentence alternatives. DoppelWriter transforms entire pieces into your voice — or generates from scratch." },
       { title: "Personal voice profiles", description: "Upload writing samples and DoppelWriter builds a forensic voice model. Wordtune uses generic tone options." },
-      { title: "Famous writer voices", description: "140+ iconic writers. Wordtune offers no style matching." },
+      { title: "Famous writer voices", description: `${WRITER_PROFILE_COUNT} iconic writers. Wordtune offers no style matching.` },
       { title: "Full generation capability", description: "DoppelWriter creates entire essays, speeches, and emails from a brief. Wordtune only rewrites existing text." },
     ],
     competitorLimitation: "Sentence-level rewriting only — no voice cloning or full generation",

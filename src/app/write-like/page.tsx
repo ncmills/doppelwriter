@@ -3,15 +3,15 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { buildOpenGraph } from "@/lib/og/metadata";
 import Link from "next/link";
 import { CURATED_WRITERS } from "@/lib/writer-builder";
-import { CATEGORIES } from "@/lib/writer-data";
+import { CATEGORIES, WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 import { JsonLd } from "@/components/JsonLd";
 import Logo from "@/components/Logo";
 import WriterAvatar from "@/components/WriterAvatar";
 
 export const metadata: Metadata = {
-  title: "Write Like Famous Authors — 140+ AI Voice Profiles",
+  title: `Write Like Famous Authors — ${WRITER_PROFILE_COUNT} AI Voice Profiles`,
   description:
-    "Browse 140+ famous writer voice profiles. Write like Hemingway, Paul Graham, Obama, Toni Morrison, and more. DoppelWriter clones their style so you can generate content in any iconic voice.",
+    `Browse ${WRITER_PROFILE_COUNT} famous writer voice profiles. Write like Hemingway, Paul Graham, Obama, Toni Morrison, and more. DoppelWriter clones their style so you can generate content in any iconic voice.`,
   keywords: [
     "write like famous authors",
     "AI writing voice profiles",
@@ -22,16 +22,16 @@ export const metadata: Metadata = {
   ],
   openGraph: buildOpenGraph({
     url: "/write-like",
-    title: "Write Like Famous Authors — 140+ AI Voice Profiles",
+    title: `Write Like Famous Authors — ${WRITER_PROFILE_COUNT} AI Voice Profiles`,
     description:
-      "Browse 140+ famous writer voice profiles and generate content in any iconic voice.",
+      `Browse ${WRITER_PROFILE_COUNT} famous writer voice profiles and generate content in any iconic voice.`,
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "Write Like Famous Authors" }],
   }),
   twitter: {
     card: "summary_large_image",
-    title: "Write Like Famous Authors — 140+ AI Voice Profiles",
+    title: `Write Like Famous Authors — ${WRITER_PROFILE_COUNT} AI Voice Profiles`,
     description:
-      "Browse 140+ famous writer voice profiles. Write like Hemingway, Paul Graham, Obama, and more.",
+      `Browse ${WRITER_PROFILE_COUNT} famous writer voice profiles. Write like Hemingway, Paul Graham, Obama, and more.`,
   },
   alternates: { canonical: "https://doppelwriter.com/write-like" },
 };
@@ -72,7 +72,7 @@ export default function WriteLikeIndexPage() {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
     name: "Write Like Famous Authors",
-    description: "Browse 140+ famous writer voice profiles and generate content in any iconic voice.",
+    description: `Browse ${WRITER_PROFILE_COUNT} famous writer voice profiles and generate content in any iconic voice.`,
     url: "https://doppelwriter.com/write-like",
     publisher: {
       "@type": "Organization",
@@ -110,7 +110,7 @@ export default function WriteLikeIndexPage() {
             Write Like Famous Authors
           </h1>
           <p className="text-lg md:text-xl text-[var(--color-fg-muted)] max-w-2xl mx-auto">
-            140+ curated voice profiles. Pick an iconic writer, paste your topic,
+            {WRITER_PROFILE_COUNT} curated voice profiles. Pick an iconic writer, paste your topic,
             and generate content that matches their style — forensically.
           </p>
         </section>
