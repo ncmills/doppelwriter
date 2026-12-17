@@ -7,6 +7,7 @@ import { WRITER_PHOTOS } from "@/lib/writer-photos";
 import WriterObjectIcon from "@/components/WriterObjectIcon";
 import HairlineFrame from "./HairlineFrame";
 import { HERO_VOICE_SAMPLES } from "@/lib/voice-samples";
+import { windowIndices, windowLabel } from "@/lib/carousel-window";
 
 type FeaturedWriter = {
   name: string;
@@ -82,9 +83,7 @@ export default function WriterCarouselGallery() {
     return () => clearInterval(id);
   }, [hoverFocus, reducedMotion]);
 
-  const visible = Array.from({ length: PAGE_SIZE }, (_, i) =>
-    FEATURED_WRITERS[(start + i) % FEATURED_WRITERS.length],
-  );
+  const visible = windowIndices(start, PAGE_SIZE, FEATURED_WRITERS.length).map((idx) => FEATURED_WRITERS[idx]);
   const totalPages = Math.ceil(FEATURED_WRITERS.length / PAGE_SIZE);
   const currentPage = Math.floor(start / PAGE_SIZE);
 
@@ -190,7 +189,7 @@ export default function WriterCarouselGallery() {
               setStart(i * PAGE_SIZE);
               setFocusInWindow(0);
             }}
-            aria-label={`Show writers ${i * PAGE_SIZE + 1}–${Math.min((i + 1) * PAGE_SIZE, FEATURED_WRITERS.length)}`}
+            aria-label={`Show writers ${windowLabel(i * PAGE_SIZE, PAGE_SIZE, FEATURED_WRITERS.length)}`}
             aria-selected={i === currentPage}
             role="tab"
             className={`h-[2px] transition-all ${
