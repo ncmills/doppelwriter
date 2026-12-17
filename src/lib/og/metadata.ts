@@ -109,3 +109,37 @@ export function buildOpenGraph(input: BuildOpenGraphInput): Metadata["openGraph"
 
   return { ...base, type: "website" };
 }
+
+/**
+ * Own-page title in the site format: "<name> | DoppelWriter".
+ * Returned as `title.absolute` by buildPageMetadata so the root layout's
+ * `%s | DoppelWriter` template is not required (it does not reach every
+ * route: a string title in an intermediate layout resets the template).
+ */
+export function brandedTitle(name: string): string {
+  return `${name} | ${SITE_NAME}`;
+}
+
+/**
+ * Metadata for a route that has no page-specific metadata of its own (or that
+ * sits under a layout which would otherwise inherit the root layout's
+ * canonical, og:url and og:title). `path` must be THIS route's path.
+ */
+export function buildPageMetadata(input: {
+  name: string;
+  description: string;
+  path: string;
+}): Metadata {
+  const title = brandedTitle(input.name);
+  return {
+    title: { absolute: title },
+    description: input.description,
+    alternates: { canonical: absoluteUrl(input.path) },
+    openGraph: buildOpenGraph({
+      title,
+      description: input.description,
+      url: input.path,
+    }),
+    twitter: { card: "summary_large_image", title, description: input.description },
+  };
+}

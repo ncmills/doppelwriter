@@ -3,7 +3,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { USE_CASES, USE_CASE_CATEGORIES } from "@/lib/use-cases";
 import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
-import { buildOpenGraph } from "@/lib/og/metadata";
+import { brandedTitle, buildOpenGraph } from "@/lib/og/metadata";
 
 const CATEGORY_ID = "content";
 const CATEGORY_LABEL = "Creative Writing";
@@ -13,10 +13,10 @@ const useCases = USE_CASES.filter((u) => u.category === CATEGORY_ID);
 const otherCategories = USE_CASE_CATEGORIES.filter((c) => c.id !== CATEGORY_ID);
 
 export const metadata: Metadata = {
-  title: `${CATEGORY_LABEL} Writing Tools — AI Writer`,
+  title: { absolute: brandedTitle(`${CATEGORY_LABEL} Writing Tools — AI Writer`) },
   description: `AI-powered ${CATEGORY_LABEL.toLowerCase()} writing tools that sound like you, not ChatGPT. DoppelWriter learns your voice and helps you write ${CATEGORY_LABEL.toLowerCase()} content in your natural style.`,
   openGraph: buildOpenGraph({
-    title: `${CATEGORY_LABEL} Writing Tools — AI Writer`,
+    title: brandedTitle(`${CATEGORY_LABEL} Writing Tools — AI Writer`),
     description: `AI-powered ${CATEGORY_LABEL.toLowerCase()} writing tools that sound like you, not ChatGPT.`,
     url: `/write/${CATEGORY_ID}`,
   }),
