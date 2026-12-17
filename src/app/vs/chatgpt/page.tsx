@@ -1,3 +1,4 @@
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { buildOpenGraph } from "@/lib/og/metadata";
@@ -124,7 +125,7 @@ export default function VsChatGPTPage() {
                 <tr>
                   <td className="px-5 py-4 font-medium">Famous writer voices</td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">
-                    100+ curated profiles (Hemingway, Paul Graham, Obama, and more)
+                    {WRITER_PROFILE_COUNT} curated profiles (Hemingway, Paul Graham, Obama, and more)
                   </td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">
                     You write the prompt yourself

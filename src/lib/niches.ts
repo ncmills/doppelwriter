@@ -1,3 +1,4 @@
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 export interface Niche {
   slug: string;
   title: string;
@@ -160,7 +161,7 @@ export const NICHES: Niche[] = [
       },
       {
         q: "Can I write in the style of famous authors?",
-        a: "Yes — DoppelWriter has 100+ curated writer profiles including literary giants. Use them to experiment with style, study craft, or draft scenes that you'll later revise into your own voice.",
+        a: `Yes — DoppelWriter has ${WRITER_PROFILE_COUNT} curated writer profiles including literary giants. Use them to experiment with style, study craft, or draft scenes that you'll later revise into your own voice.`,
       },
     ],
   },

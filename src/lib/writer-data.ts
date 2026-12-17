@@ -172,3 +172,6 @@ export const CURATED_WRITERS: CuratedWriter[] = [
   { name: "Alain de Botton", bio: "Accessible philosophy, emotional intelligence, beautiful clarity. 20+ books from The Art of Travel to The School of Life.", tag: "philosophy", category: "philosophers" },
   { name: "Byung-Chul Han", bio: "Compressed, critical, burnout society analysis. The Burnout Society + Saving Beauty + translated philosophical works.", tag: "philosophy", category: "philosophers" },
 ];
+
+// Single source for every visible profile count. Never hard-code the number.
+export const WRITER_PROFILE_COUNT = CURATED_WRITERS.length;

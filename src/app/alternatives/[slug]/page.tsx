@@ -1,3 +1,4 @@
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { buildOpenGraph } from "@/lib/og/metadata";
@@ -162,7 +163,7 @@ export default async function AlternativePage({
                 <tr className="bg-[var(--color-surface-raised)]">
                   <td className="px-5 py-4 font-medium">Famous writer voices</td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">No</td>
-                  <td className="px-5 py-4 text-[var(--color-fg-muted)]">140+ curated profiles</td>
+                  <td className="px-5 py-4 text-[var(--color-fg-muted)]">{WRITER_PROFILE_COUNT} curated profiles</td>
                 </tr>
                 <tr className="bg-[var(--color-surface-raised)]">
                   <td className="px-5 py-4 font-medium">Key limitation</td>

@@ -1,3 +1,4 @@
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 import { ImageResponse } from "next/og";
 import { getOgFont } from "@/lib/og/font";
 
@@ -122,7 +123,7 @@ export default async function OGImage() {
           }}
         >
           <span>doppelwriter.com</span>
-          <span>Voice-Matched · 140+ Writers · Free</span>
+          <span>Voice-Matched · {WRITER_PROFILE_COUNT} Writers · Free</span>
         </div>
       </div>
     ),
