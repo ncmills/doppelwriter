@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/og/metadata";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy",
+export const metadata: Metadata = buildPageMetadata({
+  name: "Privacy Policy",
   description: "How DoppelWriter handles your data. Plain English, no legalese.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

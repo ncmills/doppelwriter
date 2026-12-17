@@ -1,10 +1,12 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { buildPageMetadata } from "@/lib/og/metadata";
 
-export const metadata: Metadata = {
-  title: "Terms of Service",
+export const metadata: Metadata = buildPageMetadata({
+  name: "Terms of Service",
   description: "Terms of service for DoppelWriter. Plain English, no legalese.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

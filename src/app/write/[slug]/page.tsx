@@ -5,7 +5,7 @@ import { USE_CASES, USE_CASE_CATEGORIES } from "@/lib/use-cases";
 import { CURATED_WRITERS } from "@/lib/writer-builder";
 import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
-import { buildOpenGraph } from "@/lib/og/metadata";
+import { brandedTitle, buildOpenGraph } from "@/lib/og/metadata";
 
 /**
  * The `/write-like/[slug]` pages are generated from CURATED_WRITERS, and their
@@ -201,11 +201,12 @@ export async function generateMetadata({
   const uc = getUseCase(slug);
   if (!uc) return {};
 
-  const title = `Write My ${uc.title} — AI ${uc.title} Writer`;
+  const name = `Write My ${uc.title} — AI ${uc.title} Writer`;
+  const title = brandedTitle(name);
   const description = `Write a ${uc.title.toLowerCase()} that sounds like you, not ChatGPT. DoppelWriter learns your voice from samples, then drafts a ${uc.title.toLowerCase()} in your natural style. Free to try.`;
 
   return {
-    title,
+    title: { absolute: title },
     description,
     // hasRouteImage: this segment ships write/[slug]/opengraph-image.tsx.
     // Omitting `images` is what lets Next merge that per-route card in.
