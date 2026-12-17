@@ -373,7 +373,7 @@ function WriterPage({ writer, slug }: { writer: (typeof CURATED_WRITERS)[number]
 
         {/* Internal linking — same-category writers */}
         <section>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold mb-6">Other {categoryLabel} Voices</h2>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold mb-6">Other {categoryLabel}&apos; Voices</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {CURATED_WRITERS.filter((w) => w.category === writer.category && w.name !== writer.name)
               .slice(0, 6)
