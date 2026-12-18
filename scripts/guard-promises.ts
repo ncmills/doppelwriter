@@ -13,7 +13,7 @@ const CONFIG = {
   // Directories walked for rendered pages, plus single content files.
   pageDirs: ["src/app"],
   pageExtensions: [".tsx"],
-  pageFiles: ["src/lib/blog-posts.ts"],
+  pageFiles: ["src/lib/blog-posts.ts", "src/lib/niches.ts"],
   skipDirNames: ["api"],
   // A sentence matching any pattern is a feature promise and must be registered.
   promisePatterns: [

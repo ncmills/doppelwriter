@@ -426,7 +426,7 @@ export default function CreatePersonalPage() {
             <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5">
               <h3 className="font-medium mb-3">Connect Gmail</h3>
               <p className="text-[var(--color-fg-muted)] text-xs mb-3">
-                Pull your sent emails automatically. We read them, extract your voice patterns, then delete the raw text. Your emails are never stored.
+                Pull your sent emails automatically. We store them until your voice profile is rebuilt from them, then delete the raw text.
               </p>
               {gmailConnected ? (
                 <div>
