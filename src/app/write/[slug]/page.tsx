@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { SiteFooter } from "@/components/SiteFooter";
 import Link from "next/link";
+import { inlineTitle } from "@/lib/inline-title";
 import { USE_CASES, USE_CASE_CATEGORIES } from "@/lib/use-cases";
 import { CURATED_WRITERS } from "@/lib/writer-builder";
 import { JsonLd } from "@/components/JsonLd";
@@ -203,7 +204,7 @@ export async function generateMetadata({
 
   const name = `Write My ${uc.title} — AI ${uc.title} Writer`;
   const title = brandedTitle(name);
-  const description = `Write a ${uc.title.toLowerCase()} that sounds like you, not ChatGPT. DoppelWriter learns your voice from samples, then drafts a ${uc.title.toLowerCase()} in your natural style. Free to try.`;
+  const description = `Write a ${inlineTitle(uc.title)} that sounds like you, not ChatGPT. DoppelWriter learns your voice from samples, then drafts a ${inlineTitle(uc.title)} in your natural style. Free to try.`;
 
   return {
     title: { absolute: title },
@@ -242,11 +243,11 @@ export default async function WritePage({
             {
               "@type": "HowTo",
               name: `How to Write a ${uc.title} with AI`,
-              description: `Use DoppelWriter to create a ${uc.title.toLowerCase()} that sounds like you`,
+              description: `Use DoppelWriter to create a ${inlineTitle(uc.title)} that sounds like you`,
               step: [
-                { "@type": "HowToStep", name: "Describe what you need", text: `Tell DoppelWriter about your ${uc.title.toLowerCase()} — who it's for, the tone, and key details.` },
+                { "@type": "HowToStep", name: "Describe what you need", text: `Tell DoppelWriter about your ${inlineTitle(uc.title)} — who it's for, the tone, and key details.` },
                 { "@type": "HowToStep", name: "Share your writing voice", text: "Upload or paste examples of your writing so DoppelWriter captures your personal voice." },
-                { "@type": "HowToStep", name: "Get your draft", text: `DoppelWriter generates a ${uc.title.toLowerCase()} that matches your natural voice and style.` },
+                { "@type": "HowToStep", name: "Get your draft", text: `DoppelWriter generates a ${inlineTitle(uc.title)} that matches your natural voice and style.` },
               ],
               tool: { "@type": "SoftwareApplication", name: "DoppelWriter" },
             },
@@ -313,9 +314,9 @@ export default async function WritePage({
           <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold mb-6">How It Works</h2>
           <div className="space-y-4">
             {[
-              { n: "1", title: "Tell us what you need", desc: `Describe your ${uc.title.toLowerCase()} — who it's for, the tone you want, and any key details. Example: "${uc.samplePrompt}"` },
+              { n: "1", title: "Tell us what you need", desc: `Describe your ${inlineTitle(uc.title)} — who it's for, the tone you want, and any key details. Example: "${uc.samplePrompt}"` },
               { n: "2", title: "Share your writing voice", desc: "Upload a few emails, essays, or any writing samples. Or just record yourself talking. DoppelWriter analyzes your rhythm, vocabulary, and personality at a forensic level." },
-              { n: "3", title: "Get a draft that sounds like you", desc: `DoppelWriter generates a ${uc.title.toLowerCase()} in your natural voice — not AI-sounding, not generic. Edit it, revise it, or use it as-is.` },
+              { n: "3", title: "Get a draft that sounds like you", desc: `DoppelWriter generates a ${inlineTitle(uc.title)} in your natural voice — not AI-sounding, not generic. Edit it, revise it, or use it as-is.` },
             ].map((step) => (
               <div key={step.n} className="flex gap-4">
                 <div className="w-8 h-8 rounded-[2px] bg-[var(--color-surface-raised)] text-[var(--color-brand)] flex items-center justify-center text-sm font-bold shrink-0 mt-0.5">
