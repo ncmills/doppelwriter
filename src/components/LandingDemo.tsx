@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from "react";
 import Link from "next/link";
+import { DEMO_WRITERS, DEFAULT_DEMO_WRITER, type DemoWriter } from "@/lib/demo-writer";
 
 const DEFAULT_BRIEF =
   "Write a paragraph about why the best ideas come when you're not trying.";
@@ -21,6 +22,7 @@ export default function LandingDemo() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [error, setError] = useState("");
+  const [writer, setWriter] = useState<DemoWriter>(DEFAULT_DEMO_WRITER);
 
   const handleGenerate = useCallback(async () => {
     if (loading) return;
@@ -38,10 +40,15 @@ export default function LandingDemo() {
       const res = await fetch("/api/demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ brief: trimmed }),
+        body: JSON.stringify({ brief: trimmed, writer }),
       });
       if (res.status === 429) {
         setError("Demo limit reached — create an account to keep writing.");
+        setLoading(false);
+        return;
+      }
+      if (res.status === 409) {
+        setError("That voice is not ready yet. Pick another writer and try again.");
         setLoading(false);
         return;
       }
@@ -87,7 +94,7 @@ export default function LandingDemo() {
           </div>
           <div className="whitespace-nowrap text-[10px] sm:text-[11px] uppercase tracking-[0.15em] sm:tracking-[0.2em] text-[var(--color-fg-muted)]">
             <span className="text-[var(--color-brand)]">●</span>{" "}
-            Voice: Hemingway
+            Voice: {writer}
           </div>
         </div>
 
@@ -130,6 +137,37 @@ export default function LandingDemo() {
           </div>
         </div>
 
+        {/* Writer picker — choose whose voice the demo uses */}
+        {!showingResult && !error && (
+          <div className="px-5 sm:px-8 pb-3 pt-2">
+            <div className="flex items-baseline gap-3 mb-2">
+              <span className="text-[10px] uppercase tracking-[0.25em] text-[var(--color-fg-muted)]">
+                Write as
+              </span>
+              <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
+            </div>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a writer voice">
+              {DEMO_WRITERS.map((w) => (
+                <button
+                  key={w}
+                  type="button"
+                  onClick={() => setWriter(w)}
+                  disabled={loading}
+                  aria-pressed={writer === w}
+                  className={`text-[12px] px-3 py-1.5 border transition-colors ${
+                    writer === w
+                      ? "border-[var(--color-fg)] text-[var(--color-fg)]"
+                      : "border-[var(--color-border)] text-[var(--color-fg-muted)] hover:border-[var(--color-fg)]"
+                  }`}
+                  style={{ borderRadius: "2px" }}
+                >
+                  {w}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Sample briefs — quick picks */}
         {!showingResult && !error && (
           <div className="px-5 sm:px-8 pb-3 pt-2">
@@ -164,7 +202,7 @@ export default function LandingDemo() {
               className="w-full py-3 bg-[var(--color-fg)] text-[var(--color-surface)] text-sm font-medium tracking-wide uppercase hover:bg-[var(--color-brand)] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               style={{ borderRadius: "2px" }}
             >
-              Compose — Watch Hemingway Write
+              Compose — Watch {writer} Write
             </button>
           </div>
         )}
@@ -197,7 +235,7 @@ export default function LandingDemo() {
           <div className="px-5 sm:px-8 pb-8">
             <div className="flex items-baseline gap-3 mb-4 mt-2">
               <span className="text-[10px] uppercase tracking-[0.25em] text-[var(--color-fg-muted)]">
-                In Hemingway&apos;s voice
+                In {writer}&apos;s voice
               </span>
               <span className="h-[1px] flex-1 bg-[var(--color-border)]" />
             </div>
