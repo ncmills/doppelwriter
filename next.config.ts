@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
     return [
       // /writers has no route: the auth middleware sent it to /login. Point it at the public index.
       { source: "/writers", destination: "/write-like", permanent: false },
+      // D9 (ANSWERS-1218-F): essay slug renamed; old address 301s to the new one.
+      { source: "/blog/write-a-essay-for-me", destination: "/blog/write-an-essay-for-me", permanent: true },
       {
         source: "/:path*",
         has: [{ type: "host", value: "www.doppelwriter.com" }],
