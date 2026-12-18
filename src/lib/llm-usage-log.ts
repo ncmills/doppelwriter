@@ -3,6 +3,7 @@
  * daily and prices them. ONLY these six fields are ever logged — never prompt text, user input, plan
  * content, email, IP or any person id. Must never throw or alter the response.
  */
+import { warnIfTruncated } from "./model-text";
 export interface LlmUsageLike {
   input_tokens?: number | null;
   output_tokens?: number | null;
@@ -35,11 +36,12 @@ export function logLlmUsage(route: string, model: string, usage: LlmUsageLike | 
 export async function logLlmStreamUsage(
   route: string,
   model: string,
-  stream: { finalMessage: () => Promise<{ usage?: LlmUsageLike | null }> },
+  stream: { finalMessage: () => Promise<{ usage?: LlmUsageLike | null; stop_reason?: string | null }> },
 ): Promise<void> {
   try {
     const msg = await stream.finalMessage();
     logLlmUsage(route, model, msg?.usage);
+    warnIfTruncated(route, msg);
   } catch {
     /* logging must never affect the response */
   }

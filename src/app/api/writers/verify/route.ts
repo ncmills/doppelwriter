@@ -1,3 +1,4 @@
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/usage";
@@ -30,6 +31,7 @@ export async function POST(request: NextRequest) {
   // public content to build a high-quality DoppelWriter
   const response = await getAnthropicClient().messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 1024,
     messages: [
       {
@@ -63,7 +65,8 @@ Rules:
   });
   logLlmUsage("/api/writers/verify", CLAUDE_MODEL, response.usage);
 
-  const text = response.content[0].type === "text" ? response.content[0].text : "";
+  warnIfTruncated("/api/writers/verify", response);
+  const text = firstTextBlock(response.content) ?? "";
   const jsonMatch = text.match(/\{[\s\S]*\}/);
 
   if (!jsonMatch) {

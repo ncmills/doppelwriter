@@ -9,6 +9,7 @@ const dbCalls = vi.fn();
 
 vi.mock("@/lib/models", () => ({
   CLAUDE_MODEL: "m",
+  CLAUDE_MODEL_LIGHT: "m",
   getAnthropicClient: () => ({ messages: { create } }),
 }));
 vi.mock("@/lib/anon-rate-limit", () => ({
@@ -112,5 +113,53 @@ describe("analyze global daily cap (route)", () => {
     expect((await res.json()).stub).toBe(true);
     expect(cap).not.toHaveBeenCalled();
     vi.doUnmock("@/lib/analyze-daily-cap");
+  });
+});
+
+describe("analyze: first block not text (route)", () => {
+  it("a leading thinking block does not fail the request; the text block is parsed", async () => {
+    create.mockResolvedValueOnce({
+      content: [
+        { type: "thinking", thinking: "let me think", signature: "x" },
+        { type: "text", text: '{"tone":{"primary":"wry"}}' },
+      ],
+    });
+    const { POST } = await import("./route");
+    const res = await POST(post() as never);
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.tone.primary).toBe("wry");
+  });
+
+  it("no text block at all returns 500 with the same error body", async () => {
+    create.mockResolvedValueOnce({ content: [{ type: "thinking", thinking: "x", signature: "x" }] });
+    const { POST } = await import("./route");
+    const res = await POST(post() as never);
+    expect(res.status).toBe(500);
+    expect((await res.json()).error).toBe("Unexpected response from AI.");
+  });
+});
+
+describe("RF1208J: model returns no text block", () => {
+  it("sends thinking disabled to the model", async () => {
+    const { POST } = await import("./route");
+    await POST(post() as never);
+    expect(create.mock.calls[0][0]).toMatchObject({ thinking: { type: "disabled" } });
+    expect(create.mock.calls[0][0].max_tokens).toBeGreaterThanOrEqual(2048);
+  });
+  it("max_tokens + only a thinking block -> 503 retry message (not a silent 500) and a warning", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    create.mockResolvedValue({ stop_reason: "max_tokens", content: [{ type: "thinking", thinking: "..." }], usage: { input_tokens: 1, output_tokens: 1024 } });
+    const { POST } = await import("./route");
+    const res = await POST(post() as never);
+    expect(res.status).toBe(503);
+    expect((await res.json()).error).toMatch(/try again/i);
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("stop_reason=max_tokens"));
+    warn.mockRestore();
+  });
+  it("no text block, other stop reason -> 500", async () => {
+    create.mockResolvedValue({ stop_reason: "end_turn", content: [], usage: {} });
+    const { POST } = await import("./route");
+    expect((await POST(post() as never)).status).toBe(500);
   });
 });

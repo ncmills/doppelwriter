@@ -84,7 +84,7 @@ const faqs = [
   },
   {
     q: "Is my writing data safe?",
-    a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. Email enterprise@doppelwriter.com and we'll delete it.",
+    a: "Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train models. Email info@doppelwriter.com and we'll delete it.",
   },
   {
     q: "Is DoppelWriter free?",

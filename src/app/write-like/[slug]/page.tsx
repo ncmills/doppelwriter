@@ -3,7 +3,10 @@ import { SiteFooter } from "@/components/SiteFooter";
 import Link from "next/link";
 import Image from "next/image";
 import { CURATED_WRITERS, CATEGORIES } from "@/lib/writer-builder";
-import { WRITER_PHOTOS } from "@/lib/writer-photos";
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
+import { displayName } from "@/lib/writer-display";
+import { resolveWriterPhoto } from "@/lib/writer-photo";
+import WriterAvatar from "@/components/WriterAvatar";
 import WriterObjectIcon from "@/components/WriterObjectIcon";
 import { USE_CASES } from "@/lib/use-cases";
 import { JsonLd } from "@/components/JsonLd";
@@ -14,6 +17,16 @@ import { buildOpenGraph } from "@/lib/og/metadata";
 function writerSlug(name: string) {
   return name.toLowerCase().replace(/['']/g, "").replace(/\s+/g, "-");
 }
+
+// Mirrors the root keywords in src/app/layout.tsx, minus "write like Paul Graham".
+const SITE_KEYWORDS_WITHOUT_PAUL_GRAHAM = [
+  "AI writing tool",
+  "write in my voice",
+  "AI ghostwriter",
+  "AI writing style",
+  "voice cloning writing",
+];
+const WRITER_KEYWORD_OVERRIDE_SLUGS = new Set(["ernest-hemingway", "dr.-seuss"]);
 
 function getWriter(slug: string) {
   return CURATED_WRITERS.find((w) => writerSlug(w.name) === slug);
@@ -42,8 +55,8 @@ export async function generateMetadata({
 
   // All authors page — shows every writer across all categories
   if (slug === "authors") {
-    const title = `All ${CURATED_WRITERS.length}+ Writer Voice Profiles — Browse Every AI Writing Voice`;
-    const description = `Browse all ${CURATED_WRITERS.length}+ AI writer voice profiles on DoppelWriter. From Hemingway to Paul Graham, Obama to Dr. Seuss — find the perfect voice for your writing.`;
+    const title = `All ${WRITER_PROFILE_COUNT} Writer Voice Profiles — Browse Every AI Writing Voice`;
+    const description = `Browse all ${WRITER_PROFILE_COUNT} AI writer voice profiles on DoppelWriter. From Hemingway to Paul Graham, Obama to Dr. Seuss — find the perfect voice for your writing.`;
     return {
       title,
       description,
@@ -89,6 +102,9 @@ export async function generateMetadata({
   return {
     title,
     description,
+    // Only these two writer pages carry the site keyword list without
+    // "write like Paul Graham" (other writer pages wait for Nick's call).
+    ...(WRITER_KEYWORD_OVERRIDE_SLUGS.has(slug) ? { keywords: SITE_KEYWORDS_WITHOUT_PAUL_GRAHAM } : {}),
     openGraph: buildOpenGraph({
       title,
       description,
@@ -176,10 +192,13 @@ function CategoryHubPage({ categoryId }: { categoryId: string }) {
             <Link
               key={w.name}
               href={`/write-like/${writerSlug(w.name)}`}
-              className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)]"
+              className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)] flex gap-3 items-start"
             >
-              <p className="font-medium mb-1">{w.name}</p>
-              <p className="text-sm text-[var(--color-fg-muted)] line-clamp-2">{w.bio}</p>
+              <WriterAvatar name={w.name} size={48} alt={w.name} />
+              <div className="min-w-0">
+                <p className="font-medium mb-1">{displayName(w.name)}</p>
+                <p className="text-sm text-[var(--color-fg-muted)] line-clamp-2">{w.bio}</p>
+              </div>
             </Link>
           ))}
         </div>
@@ -281,10 +300,10 @@ function WriterPage({ writer, slug }: { writer: (typeof CURATED_WRITERS)[number]
 
         {/* Hero — portrait + writer info, with curtain reveal on first paint */}
         <div className="writer-hero grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-6 sm:gap-10 mb-10">
-          {WRITER_PHOTOS[writer.name] ? (
+          {resolveWriterPhoto(writer.name) ? (
             <div className="writer-hero-portrait relative aspect-[4/5] overflow-hidden bg-[var(--color-surface-raised)] border border-[var(--color-border)]">
               <Image
-                src={WRITER_PHOTOS[writer.name]}
+                src={resolveWriterPhoto(writer.name)!}
                 alt={`Portrait of ${writer.name}`}
                 fill
                 sizes="(max-width: 640px) 100vw, 220px"
@@ -369,7 +388,7 @@ function WriterPage({ writer, slug }: { writer: (typeof CURATED_WRITERS)[number]
 
         {/* Internal linking — same-category writers */}
         <section>
-          <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold mb-6">Other {categoryLabel} Voices</h2>
+          <h2 className="font-[family-name:var(--font-display)] text-2xl font-semibold mb-6">Other {categoryLabel}&apos; Voices</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
             {CURATED_WRITERS.filter((w) => w.category === writer.category && w.name !== writer.name)
               .slice(0, 6)
@@ -439,10 +458,10 @@ function AllAuthorsPage() {
             {
               "@type": "CollectionPage",
               name: "All Writer Voice Profiles",
-              description: `Browse all ${CURATED_WRITERS.length}+ AI writer voice profiles organized by category.`,
+              description: `Browse all ${WRITER_PROFILE_COUNT} AI writer voice profiles organized by category.`,
               url: "https://doppelwriter.com/write-like/authors",
               isPartOf: { "@type": "WebApplication", name: "DoppelWriter" },
-              numberOfItems: CURATED_WRITERS.length,
+              numberOfItems: WRITER_PROFILE_COUNT,
             },
             {
               "@type": "BreadcrumbList",
@@ -475,7 +494,7 @@ function AllAuthorsPage() {
         </nav>
 
         <h1 className="font-[family-name:var(--font-display)] text-4xl sm:text-5xl font-bold mb-4">
-          All {CURATED_WRITERS.length}+ Writer Voice Profiles
+          All {WRITER_PROFILE_COUNT} Writer Voice Profiles
         </h1>
         <p className="text-xl text-[var(--color-fg-muted)] mb-12 leading-relaxed max-w-3xl">
           Every voice in DoppelWriter&apos;s library. Pick any writer below and start generating content in their distinctive style.
@@ -516,7 +535,7 @@ function AllAuthorsPage() {
                   className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-5 transition-colors hover:border-[var(--color-fg)] group"
                 >
                   <p className="font-medium group-hover:text-[var(--color-brand)] transition-colors mb-1">
-                    {writer.name}
+                    {displayName(writer.name)}
                   </p>
                   <p className="text-[var(--color-fg-muted)] text-sm leading-relaxed line-clamp-2">
                     {writer.bio}
@@ -534,7 +553,7 @@ function AllAuthorsPage() {
           </h2>
           <p className="text-[var(--color-fg-muted)] mb-8 max-w-xl mx-auto">
             Pick a famous voice to learn from, or upload your own writing and let
-            DoppelWriter clone your personal style. 20 free uses per month.
+            DoppelWriter clone your personal style. 20 edits a month.
           </p>
           <Link
             href="/signup"

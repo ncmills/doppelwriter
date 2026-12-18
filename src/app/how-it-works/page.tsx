@@ -34,11 +34,11 @@ const faqs = [
   },
   {
     q: "How much does it cost?",
-    a: "DoppelWriter is free. Every account gets 20 edits a month, forever. No credit card required, no trial period, no bait-and-switch. Voices, custom voice builds and email import are free for everyone.",
+    a: "DoppelWriter is free. Every account gets 20 edits a month. No credit card required, no trial period, no bait-and-switch. Voices, custom voice builds and email import are free for everyone.",
   },
   {
     q: "Is my writing data safe?",
-    a: "Yes. Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train our models — your voice profile is yours alone. Email enterprise@doppelwriter.com and we'll delete all of it. We don't sell data, we don't share data, and we don't mine your writing for anything other than building your personal voice profile.",
+    a: "Yes. Your writing samples and generated content are stored securely and never shared with other users. We don't use your content to train our models — your voice profile is yours alone. Email info@doppelwriter.com and we'll delete all of it. We don't sell data, we don't share data, and we don't mine your writing for anything other than building your personal voice profile.",
   },
 ];
 
@@ -194,7 +194,7 @@ export default function HowItWorksPage() {
         <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-4">
           Ready to hear your own voice?
         </h2>
-        <p className="text-[var(--color-fg-muted)] mb-8">Try it free — 20 uses, no credit card.</p>
+        <p className="text-[var(--color-fg-muted)] mb-8">Try it free — 20 edits a month, no credit card.</p>
         <Link
           href="/signup"
           className="inline-block px-8 py-3 bg-[var(--color-fg)] text-[var(--color-surface)] hover:bg-[var(--color-brand)] rounded-[2px] font-medium text-lg transition-colors"

@@ -146,9 +146,9 @@ export default function StyleGuide() {
             <Eyebrow>Raised Card + Prose</Eyebrow>
             <Card raised className="mt-3 max-w-prose">
               <Prose>
-                Prose clamps body copy to 65ch for readability. Lorem ipsum dolor sit amet,
-                consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore
-                magna aliqua.
+                Prose clamps body copy to 65ch for readability. A line of body text this
+                long wraps at a comfortable measure, so the eye can find the start of the next
+                line without hunting for it.
               </Prose>
             </Card>
           </div>

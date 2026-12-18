@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { OgMark } from "@/lib/og/mark";
 import { sql } from "@/lib/db";
 
 export const runtime = "edge";
@@ -106,13 +107,15 @@ export default async function Image({ params }: { params: Promise<{ slug: string
           </div>
           <div
             style={{
+              display: "flex",
+              alignItems: "center",
               fontSize: 14,
               color: "#6b6358",
               textTransform: "uppercase" as const,
               letterSpacing: "0.25em",
             }}
           >
-            <div style={{ width: 14, height: 14, borderRadius: 9999, background: "#c2410c", display: "flex" }} />{"  "}Writing Voice Analysis
+            <OgMark size={28} />Writing Voice Analysis
           </div>
         </div>
 

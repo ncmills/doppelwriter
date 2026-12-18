@@ -1,3 +1,4 @@
+import { WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 import type { Metadata } from "next";
 import { SiteFooter } from "@/components/SiteFooter";
 import { buildOpenGraph } from "@/lib/og/metadata";
@@ -132,19 +133,10 @@ export default function VsJasperPage() {
                 <tr className="bg-[var(--color-surface-raised)]">
                   <td className="px-5 py-4 font-medium">Famous writer voices</td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">
-                    100+ curated profiles (Hemingway, Paul Graham, Obama, and more)
+                    {WRITER_PROFILE_COUNT} curated profiles (Hemingway, Paul Graham, Obama, and more)
                   </td>
                   <td className="px-5 py-4 text-[var(--color-fg-muted)]">
                     None — focused on brand/marketing voice
-                  </td>
-                </tr>
-                <tr>
-                  <td className="px-5 py-4 font-medium">Price</td>
-                  <td className="px-5 py-4 text-[var(--color-fg-muted)]">
-                    Free (20 edits a month)
-                  </td>
-                  <td className="px-5 py-4 text-[var(--color-fg-muted)]">
-                    $49/mo Creator, $69/mo Pro{/* no-paid-guard: allow competitor price */}
                   </td>
                 </tr>
                 <tr className="bg-[var(--color-surface-raised)]">
@@ -300,7 +292,7 @@ export default function VsJasperPage() {
             Try DoppelWriter free
           </h2>
           <p className="text-[var(--color-fg-muted)] mb-8">
-            20 uses per month. No credit card. See how your writing sounds when AI actually
+            20 edits a month. No credit card. See how your writing sounds when AI actually
             matches your voice.
           </p>
           <Link

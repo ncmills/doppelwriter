@@ -1,5 +1,7 @@
 import { NextRequest } from "next/server";
+import { NO_THINKING_SONNET } from "@/lib/model-text";
 import { allowAnon, RateLimitUnavailable } from "@/lib/anon-rate-limit";
+import { DEFAULT_DEMO_WRITER, resolveDemoWriter } from "@/lib/demo-writer";
 import { sql } from "@/lib/db";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "@/lib/models";
@@ -48,28 +50,40 @@ export async function POST(request: NextRequest) {
 
   // Parse optional brief from body
   let brief = DEFAULT_BRIEF;
+  let writer: string = DEFAULT_DEMO_WRITER;
   try {
     const contentType = request.headers.get("content-type") || "";
     if (contentType.includes("application/json")) {
       const body = await request.json();
       brief = sanitizeBrief(body?.brief);
+      writer = resolveDemoWriter(body?.writer);
     }
   } catch {
     // Ignore body parse errors — fall back to default
   }
 
-  // Get Hemingway's profile
+  // Get the chosen writer's curated profile (allowlisted; default Hemingway)
   const db = sql();
-  const [hemingway] = await db`
+  const [profile] = await db`
     SELECT system_prompt, profile_json, exemplar_passages, voice_overrides
     FROM style_profiles
-    WHERE writer_name = 'Ernest Hemingway' AND is_curated = TRUE
+    WHERE writer_name = ${writer} AND is_curated = TRUE
     LIMIT 1
   `;
 
-  let systemPrompt = "You are Ernest Hemingway. Write with his unmistakable style: short declarative sentences, minimal adjectives, concrete nouns, understated emotion.";
-  if (hemingway?.system_prompt) {
-    systemPrompt = hemingway.system_prompt;
+  if (!profile) {
+    // Not ready: say so, rather than speaking as a different writer.
+    return new Response(
+      JSON.stringify({ error: "That voice is not ready yet. Try another writer." }),
+      { status: 409, headers: { "Content-Type": "application/json" } }
+    );
+  }
+
+  let systemPrompt = writer === "Ernest Hemingway"
+    ? "You are Ernest Hemingway. Write with his unmistakable style: short declarative sentences, minimal adjectives, concrete nouns, understated emotion."
+    : `You are ${writer}. Write in this writer's style.`;
+  if (profile.system_prompt) {
+    systemPrompt = profile.system_prompt;
   }
 
   const encoder = new TextEncoder();
@@ -78,8 +92,8 @@ export async function POST(request: NextRequest) {
       try {
         const response = await client.messages.stream({
           model: CLAUDE_MODEL,
+          ...NO_THINKING_SONNET,
           max_tokens: 300,
-          temperature: 0.7,
           system: [
             { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
           ],

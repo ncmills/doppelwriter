@@ -1,3 +1,4 @@
+import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model-text";
 // Server-only module — imports Anthropic SDK, must not be imported from client components.
 // For writer data (CURATED_WRITERS, CATEGORIES), import from "./writer-data" instead.
 
@@ -30,6 +31,7 @@ export async function buildWriterProfile(
   // Step 1: Extract structured multi-layer profile (same format as personal voices)
   const profileResponse = await client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 4096,
     messages: [
       {
@@ -77,7 +79,8 @@ Respond with JSON only:
   });
   logLlmUsage("lib:writer-builder.profile", CLAUDE_MODEL, profileResponse.usage);
 
-  const profileText = profileResponse.content[0].type === "text" ? profileResponse.content[0].text : "";
+  warnIfTruncated("lib:writer-builder", profileResponse);
+  const profileText = firstTextBlock(profileResponse.content) ?? "";
   const jsonMatch = profileText.match(/\{[\s\S]*\}/);
   if (!jsonMatch) throw new Error("Failed to parse writer profile");
   const profileJson = JSON.parse(jsonMatch[0]);
@@ -133,6 +136,7 @@ async function fetchRealContent(writerName: string): Promise<{ content: string; 
 async function synthesizeFromKnowledge(writerName: string): Promise<string> {
   const response = await client.messages.create({
     model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
     max_tokens: 4096,
     messages: [
       {
@@ -142,7 +146,8 @@ async function synthesizeFromKnowledge(writerName: string): Promise<string> {
     ],
   });
   logLlmUsage("lib:writer-builder.synthesize", CLAUDE_MODEL, response.usage);
-  return response.content[0].type === "text" ? response.content[0].text : "";
+  warnIfTruncated("lib:writer-builder", response);
+  return firstTextBlock(response.content) ?? "";
 }
 
 export async function buildCustomWriter(

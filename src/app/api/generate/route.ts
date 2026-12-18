@@ -3,7 +3,7 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { generateDraft } from "@/lib/generator";
 import { checkUsage, checkRateLimit, claimUsage, verifyProfileAccess } from "@/lib/usage";
-import { trackServerEvent } from "@/lib/track";
+import { trackServerEvent, trackFirstGenerationOnce } from "@/lib/track";
 import { validateGenerateOptions } from "@/lib/generate-input";
 
 export const maxDuration = 60;
@@ -86,6 +86,7 @@ export async function POST(request: NextRequest) {
         if (hasOutput) {
           await slot.commit();
           trackServerEvent("generate", { profileId, wordCount: brief?.length }, session.user!.id);
+          trackFirstGenerationOnce(session.user!.id);
         } else {
           await slot.release();
         }

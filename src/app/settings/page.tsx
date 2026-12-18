@@ -2,6 +2,7 @@
 
 import { useSession } from "next-auth/react";
 import Nav from "@/components/Nav";
+import VerifyBanner from "@/components/VerifyBanner";
 import { useEffect, useState } from "react";
 import { hasExistingSubscription } from "@/lib/settings-billing";
 
@@ -45,6 +46,7 @@ export default function SettingsPage() {
     <>
       <Nav />
       <main className="max-w-3xl mx-auto px-6 py-8">
+        <VerifyBanner />
         <h1 className="text-2xl font-bold mb-8 font-[family-name:var(--font-display)]">Settings</h1>
 
         <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-6 mb-6">

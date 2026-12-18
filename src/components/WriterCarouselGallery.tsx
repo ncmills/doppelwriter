@@ -6,6 +6,8 @@ import Link from "next/link";
 import { WRITER_PHOTOS } from "@/lib/writer-photos";
 import WriterObjectIcon from "@/components/WriterObjectIcon";
 import HairlineFrame from "./HairlineFrame";
+import { HERO_VOICE_SAMPLES } from "@/lib/voice-samples";
+import { windowIndices, windowLabel } from "@/lib/carousel-window";
 
 type FeaturedWriter = {
   name: string;
@@ -15,12 +17,11 @@ type FeaturedWriter = {
 
 // Invented pull-quotes in each writer's apparent voice. All fictional.
 //
-// Order matters: the first PAGE_SIZE entries render on the homepage
-// alongside HomepageCinematic's HERO_VOICE_SAMPLES (voice-samples.ts).
-// Keep the first PAGE_SIZE writers disjoint from HERO_VOICE_SAMPLES so the
-// same photo never renders twice on the homepage. See the overlap test
-// below this file's sibling test for the guard.
-export const FEATURED_WRITERS: FeaturedWriter[] = [
+// The homepage also renders HomepageCinematic's HERO_VOICE_SAMPLES (voice-samples.ts)
+// with the same /public/writers photos. The carousel rotates through every
+// entry, so any writer shown in the hero strip is filtered out below; otherwise
+// the same photo renders twice on the page. See WriterCarouselGallery.test.ts.
+const ALL_FEATURED_WRITERS: FeaturedWriter[] = [
   { name: "Carl Sagan", category: "Science", pullQuote: "Write so the kid in the back row can't help looking up." },
   { name: "Seth Godin", category: "Business", pullQuote: "If you can say it in a tweet, don't write the essay." },
   { name: "Tina Fey", category: "Comedy", pullQuote: "Write the joke you'd laugh at alone in the car. The rest is marketing." },
@@ -34,6 +35,11 @@ export const FEATURED_WRITERS: FeaturedWriter[] = [
   { name: "Dr. Seuss", category: "Children's", pullQuote: "A good word is a small bright thing — bring two, just in case." },
   { name: "Warren Buffett", category: "Business", pullQuote: "If a sentence needs a footnote, it needs a rewrite." },
 ];
+
+const HERO_WRITER_NAMES = new Set(HERO_VOICE_SAMPLES.map((s) => s.writer));
+export const FEATURED_WRITERS: FeaturedWriter[] = ALL_FEATURED_WRITERS.filter(
+  (w) => !HERO_WRITER_NAMES.has(w.name),
+);
 
 export const PAGE_SIZE = 4;
 const FOCUS_INTERVAL = 6000;
@@ -77,9 +83,7 @@ export default function WriterCarouselGallery() {
     return () => clearInterval(id);
   }, [hoverFocus, reducedMotion]);
 
-  const visible = Array.from({ length: PAGE_SIZE }, (_, i) =>
-    FEATURED_WRITERS[(start + i) % FEATURED_WRITERS.length],
-  );
+  const visible = windowIndices(start, PAGE_SIZE, FEATURED_WRITERS.length).map((idx) => FEATURED_WRITERS[idx]);
   const totalPages = Math.ceil(FEATURED_WRITERS.length / PAGE_SIZE);
   const currentPage = Math.floor(start / PAGE_SIZE);
 
@@ -185,7 +189,7 @@ export default function WriterCarouselGallery() {
               setStart(i * PAGE_SIZE);
               setFocusInWindow(0);
             }}
-            aria-label={`Show writers ${i * PAGE_SIZE + 1}–${Math.min((i + 1) * PAGE_SIZE, FEATURED_WRITERS.length)}`}
+            aria-label={`Show writers ${windowLabel(i * PAGE_SIZE, PAGE_SIZE, FEATURED_WRITERS.length)}`}
             aria-selected={i === currentPage}
             role="tab"
             className={`h-[2px] transition-all ${

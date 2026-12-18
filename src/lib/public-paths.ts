@@ -39,6 +39,7 @@ export const publicPaths = [
   "/blog",
   "/analyze",
   "/api/analyze",
+  "/api/analyze-tone", // public Email Tone Checker; self-limits via allowAnon (durable, fails closed)
   "/for",
   "/how-it-works",
   "/alternatives",

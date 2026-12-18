@@ -81,11 +81,13 @@ export async function POST(request: NextRequest) {
   // Send verification email (non-blocking — don't fail signup if email fails)
   try {
     await sendVerificationEmail(user.email, user.id);
-  } catch {
+  } catch (err) {
+    console.error("verification email failed", err);
     // Email sending failed — user can still log in, will be prompted to verify later
   }
 
   await trackServerEvent("signup", { method: "email", ref: ref || null }, user.id);
+  await trackServerEvent("signup_completed", { method: "email" }, user.id);
 
   return NextResponse.json({ id: user.id, email: user.email, needsVerification: true });
 }

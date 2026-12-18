@@ -1564,7 +1564,7 @@ export const BLOG_POSTS: BlogPost[] = [
 
 <p>With other tools, read the terms of service carefully. Many AI tools do use your input to improve their models, which means your writing becomes part of the training data. If that matters to you, check before you upload.</p>
 
-<p><strong><a href="/signup">Start free with DoppelWriter</a></strong> — 20 uses per month, no credit card, no commitment. Or try the <strong><a href="/tools/email-tone-checker">free email tone checker</a></strong> to see AI writing analysis in action before you create an account.</p>
+<p><strong><a href="/signup">Start free with DoppelWriter</a></strong> — 20 edits a month, no credit card, no commitment. Or try the <strong><a href="/tools/email-tone-checker">free email tone checker</a></strong> to see AI writing analysis in action before you create an account.</p>
 `,
   },
   {

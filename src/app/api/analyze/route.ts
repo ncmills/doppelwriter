@@ -2,11 +2,12 @@ import { NextRequest } from "next/server";
 import { allowAnon, RateLimitUnavailable } from "@/lib/anon-rate-limit";
 import crypto from "crypto";
 import { sql } from "@/lib/db";
-import { CLAUDE_MODEL, getAnthropicClient } from "@/lib/models";
+import { CLAUDE_MODEL_LIGHT, getAnthropicClient } from "@/lib/models";
 import { logLlmUsage } from "@/lib/llm-usage-log";
 import { trackServerEvent } from "@/lib/track";
 import { isTestRequest } from "@/lib/test-request";
 import { allowGlobalAnalyze } from "@/lib/analyze-daily-cap";
+import { firstTextBlock, NO_THINKING, noTextFailure, warnIfTruncated } from "@/lib/model-text";
 
 
 export const maxDuration = 60;
@@ -113,8 +114,9 @@ export async function POST(request: NextRequest) {
 
   try {
     const response = await getAnthropicClient().messages.create({
-      model: CLAUDE_MODEL,
-      max_tokens: 1024,
+      model: CLAUDE_MODEL_LIGHT,
+      max_tokens: 2048,
+      ...NO_THINKING,
       messages: [
         {
           role: "user",
@@ -133,18 +135,21 @@ ${text}`,
         },
       ],
     });
-    logLlmUsage("/api/analyze", CLAUDE_MODEL, response.usage);
+    logLlmUsage("/api/analyze", CLAUDE_MODEL_LIGHT, response.usage);
 
-    const content = response.content[0];
-    if (content.type !== "text") {
+    // First text block, not content[0]: the model may lead with a non-text block.
+    warnIfTruncated("/api/analyze", response);
+    const rawText = firstTextBlock(response.content);
+    if (rawText === null) {
+      const f = noTextFailure(response.stop_reason);
       return new Response(
-        JSON.stringify({ error: "Unexpected response from AI." }),
-        { status: 500, headers: { "Content-Type": "application/json" } }
+        JSON.stringify({ error: f.error }),
+        { status: f.status, headers: { "Content-Type": "application/json" } }
       );
     }
 
     // Parse JSON — strip markdown fences if present
-    let jsonText = content.text.trim();
+    let jsonText = rawText.trim();
     if (jsonText.startsWith("```")) {
       jsonText = jsonText.replace(/^```(?:json)?\n?/, "").replace(/\n?```$/, "");
     }

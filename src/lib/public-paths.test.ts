@@ -39,3 +39,20 @@ describe("vercel.json crons vs middleware public paths", () => {
     expect(isPublicPath("/api/gmail")).toBe(false);
   });
 });
+
+describe("anonymous tool APIs are reachable without a session (RF1208J)", () => {
+  it.each(["/api/analyze", "/api/analyze-tone", "/api/demo"])("%s is public", (p) => {
+    expect(isPublicPath(p)).toBe(true);
+  });
+  it("every /api/ path the public tool pages fetch is public", () => {
+    for (const page of ["tools/email-tone-checker", "embed/tone-checker"]) {
+      const src = readFileSync(join(ROOT, "src", "app", page, "page.tsx"), "utf8");
+      const paths = [...src.matchAll(/fetch\("(\/api\/[^"]+)"/g)].map((m) => m[1]);
+      expect(paths.length).toBeGreaterThan(0);
+      for (const p of paths) expect(isPublicPath(p), p).toBe(true);
+    }
+  });
+  it("analyze-tone allowlist does not open sibling prefixes (negative control)", () => {
+    expect(isPublicPath("/api/analyze-tonexyz")).toBe(false);
+  });
+});

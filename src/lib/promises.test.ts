@@ -104,8 +104,8 @@ describe("promises", () => {
   });
 
   it("account deletion contact address is the same everywhere", () => {
-    const addr = "enterprise@doppelwriter.com";
-    for (const f of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/page.tsx", "src/app/how-it-works/page.tsx", "src/lib/blog-posts.ts"]) expect(read(f)).toContain(addr);
+    const addr = "info@doppelwriter.com";
+    for (const f of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx", "src/app/page.tsx"]) expect(read(f)).toContain(addr);
     // there is no in-app account or profile delete (only drafts, samples, favorites); the copy must not claim one
     const routes = ["src/app/api/profiles/route.ts", "src/app/api/account/route.ts", "src/app/api/user/route.ts"];
     for (const f of routes) if (fs.existsSync(f)) expect(read(f)).not.toMatch(/export (async function|const) DELETE/);

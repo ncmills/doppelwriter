@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { trackOnboardingStep, trackFormError } from "@/lib/analytics";
+import VerifyBanner from "@/components/VerifyBanner";
 
 type Task = {
   key: string;
@@ -134,6 +135,7 @@ export default function OnboardingPage() {
   return (
     <div className="min-h-screen flex items-center justify-center px-4 py-10">
       <div className="w-full max-w-2xl">
+        <VerifyBanner />
         <div className="text-center mb-8">
           <h1 className="font-[family-name:var(--font-display)] text-3xl sm:text-4xl font-semibold tracking-tight mb-3 min-h-[1.2em]">
             {typed}

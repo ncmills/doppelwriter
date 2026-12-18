@@ -106,7 +106,6 @@ export default function AlternativesIndexPage() {
                   <h2 className="font-[family-name:var(--font-display)] text-xl font-bold group-hover:text-[var(--color-brand)] transition-colors">
                     {alt.competitor}
                   </h2>
-                  <span className="text-[var(--color-fg-muted)] text-sm">{alt.competitorPrice}</span>
                 </div>
                 <p className="text-[var(--color-fg-muted)] text-sm leading-relaxed mb-3">
                   {alt.tagline}
@@ -152,7 +151,7 @@ export default function AlternativesIndexPage() {
             Try DoppelWriter free
           </h2>
           <p className="text-[var(--color-fg-muted)] mb-8">
-            20 uses per month. No credit card. See how your writing sounds when AI actually
+            20 edits a month. No credit card. See how your writing sounds when AI actually
             matches your voice.
           </p>
           <Link

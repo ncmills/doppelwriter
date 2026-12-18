@@ -48,6 +48,9 @@ export const ANON_LIMITS: Record<string, { hourly: number; daily: number }> = {
   demo: { hourly: 3, daily: 12 },
   analyze: { hourly: 5, daily: 20 },
   "analyze-tone": { hourly: 10, daily: 40 },
+  // Abuse limiters on non-AI routes (SWEEP-0805 (7)); these use allowAnonFailOpen.
+  "forgot-password": { hourly: 5, daily: 20 },
+  "email-capture": { hourly: 10, daily: 40 },
 };
 const FALLBACK_LIMIT = { hourly: 3, daily: 12 };
 
@@ -98,9 +101,13 @@ export async function allowAnon(
   headers: Headers,
   route: string,
   now: Date = new Date(),
+  perRoute = false,
 ): Promise<AnonVerdict> {
   const key = anonKey(headers);
   const cap = ANON_LIMITS[route] ?? FALLBACK_LIMIT;
+  // AI routes keep their historic cross-route count (null = no route filter);
+  // the abuse limiters (perRoute) count only their own route's rows.
+  const routeFilter: string | null = perRoute ? route : null;
   try {
     const db = sql();
     await ensureSchema(db);
@@ -109,7 +116,7 @@ export async function allowAnon(
       SELECT
         COUNT(*) FILTER (WHERE created_at > ${new Date(now.getTime() - 3600_000).toISOString()})::int AS hourly,
         COUNT(*) FILTER (WHERE created_at > ${new Date(now.getTime() - 86_400_000).toISOString()})::int AS daily
-      FROM anon_usage WHERE key = ${key}
+      FROM anon_usage WHERE key = ${key} AND (${routeFilter}::text IS NULL OR route = ${routeFilter})
     `;
     const hourly = row?.hourly ?? 0;
     const daily = row?.daily ?? 0;
@@ -118,6 +125,19 @@ export async function allowAnon(
     return { allowed: true, hourly, daily };
   } catch (e) {
     throw new RateLimitUnavailable(e);
+  }
+}
+
+/**
+ * For routes where the limiter guards abuse, not spend (forgot-password,
+ * subscribe): a broken limiter store must not take the route down, so any
+ * limiter error ALLOWS the request. Returns true when the request may proceed.
+ */
+export async function allowAnonFailOpen(headers: Headers, route: string): Promise<boolean> {
+  try {
+    return (await allowAnon(headers, route, new Date(), true)).allowed;
+  } catch {
+    return true;
   }
 }
 

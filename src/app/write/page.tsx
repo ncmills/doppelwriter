@@ -8,6 +8,8 @@ import Workspace from "@/components/Workspace";
 import VoiceSelector from "@/components/VoiceSelector";
 import WriterAvatar from "@/components/WriterAvatar";
 import WorkspaceFrame from "@/components/WorkspaceFrame";
+import VerifyBanner from "@/components/VerifyBanner";
+import { requestVoiceBuild } from "@/lib/voice-build-client";
 
 export default function WritePage() {
   const { data: session, status } = useSession();
@@ -17,6 +19,7 @@ export default function WritePage() {
   const [selectorOpen, setSelectorOpen] = useState(false);
   const [isNewUser, setIsNewUser] = useState(true);
   const [buildingVoice, setBuildingVoice] = useState<string | null>(null);
+  const [buildFailure, setBuildFailure] = useState<{ verify: boolean; message: string } | null>(null);
   const [initialMode, setInitialMode] = useState<"edit" | "generate" | undefined>(undefined);
 
   useEffect(() => {
@@ -103,18 +106,14 @@ export default function WritePage() {
 
   const handleQuickStart = async (name: string) => {
     setBuildingVoice(name);
-    try {
-      const res = await fetch("/api/writers/build", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ writerName: name, isCurated: true }),
-      });
-      if (res.ok) {
-        const { profileId: id } = await res.json();
-        handleSelectVoice(id, name);
-      }
-    } catch {
+    setBuildFailure(null);
+    const result = await requestVoiceBuild(name, true);
+    if (result.ok) {
+      handleSelectVoice(result.profileId, name);
+    } else {
+      // Stop every spinner / "Waiting..." card and tell the visitor why.
       setBuildingVoice(null);
+      setBuildFailure({ verify: result.verify, message: result.message });
     }
   };
 
@@ -126,6 +125,10 @@ export default function WritePage() {
     <div className={orchestrate ? "write-orchestrate" : ""}>
       <Nav />
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+        <VerifyBanner force={buildFailure?.verify} message={buildFailure?.verify ? buildFailure.message : undefined} />
+        {buildFailure && !buildFailure.verify && (
+          <p role="alert" className="mb-4 px-4 py-2.5 border border-[var(--color-border)] text-sm text-[var(--color-fg)]">{buildFailure.message}</p>
+        )}
         {/* Voice selector modal */}
         <VoiceSelector
           selectedId={profileId}

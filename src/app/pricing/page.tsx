@@ -42,9 +42,6 @@ export default function PricingPage() {
           </Link>
         </div>
 
-        <p className="text-center text-[var(--color-fg-muted)] text-sm mt-8 max-w-[60ch] mx-auto">
-          Already subscribed? You can manage or cancel your existing subscription in the billing portal, under Settings.
-        </p>
       </main>
 
       <SiteFooter />

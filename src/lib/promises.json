@@ -13,19 +13,13 @@
  },
  {
   "page": "src/app/terms/page.tsx",
-  "sentence": "you can manage or cancel it anytime in the billing portal under settings",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "cancel goes through the Stripe billing portal"
- },
- {
-  "page": "src/app/terms/page.tsx",
   "sentence": "you can delete your account at any time by emailing",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "account deletion contact address is the same everywhere"
  },
  {
   "page": "src/app/page.tsx",
-  "sentence": "email enterprise@doppelwriter.com",
+  "sentence": "email info@doppelwriter.com",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "account deletion contact address is the same everywhere"
  },
@@ -49,7 +43,7 @@
  },
  {
   "page": "src/app/privacy/page.tsx",
-  "sentence": "we do not sell, rent",
+  "sentence": "we do not sell or rent your personal data",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "UNPROVEN: we don't sell or share data"
  },
@@ -103,13 +97,13 @@
  },
  {
   "page": "src/app/page.tsx",
-  "sentence": "email enterprise@doppelwriter.com and we'll delete it",
+  "sentence": "email info@doppelwriter.com and we'll delete it",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "UNPROVEN: account and data deletion by email is a manual process"
  },
  {
   "page": "src/app/how-it-works/page.tsx",
-  "sentence": "email enterprise@doppelwriter.com and we'll delete all of it",
+  "sentence": "email info@doppelwriter.com and we'll delete all of it",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "UNPROVEN: account and data deletion by email is a manual process"
  },

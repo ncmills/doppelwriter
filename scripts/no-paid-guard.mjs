@@ -15,6 +15,17 @@ const EXCLUDE = [
   /^src\/app\/api\/subscribe\/route\.ts$/, // free newsletter email-list signup
   /^src\/app\/api\/analytics\/route\.ts$/, // internal admin metrics (counts legacy pro users)
 ];
+// Login-only account pages: legacy subscribers may still manage a subscription here.
+const LOGIN_ONLY = [/^src\/app\/settings\//, /^src\/lib\/settings-billing\.ts$/];
+// Extra rules for anything a visitor can read (page/layout files and content), checked in
+// addition to RULES. Code (api routes, lib) may mention Stripe/billing; rendered copy may not.
+const PUBLIC_FILE = /^(src\/app\/(?!api\/).*\/(page|layout)\.tsx|src\/app\/(page|layout)\.tsx|src\/components\/.*\.tsx|content\/.*\.mdx?)$/;
+const PUBLIC_RULES = [
+  [/\bbilling\b/i, "billing"],
+  [/\bStripe\b/i, "Stripe"],
+  [/\blorem\b/i, "lorem ipsum"],
+  [/\bTODO\b/, "TODO"],
+];
 const RULES = [
   [/\bupgrade/i, "Upgrade prompt"],
   [/\bfree[\s-]+trial/i, "free trial"],
@@ -35,9 +46,7 @@ const RULES = [
 // Exact phrases that legitimately contain a rule word. Each is removed from the line before
 // the RULES run, so anything else on the same line is still checked.
 const ALLOW = [
-  /\bexisting subscriptions?\b/gi, // legacy subscribers: manage/cancel in the billing portal (pricing, settings, privacy, terms)
-  /\bAlready subscribed\?/g, // pricing page legacy-subscriber note
-  /\bManage or cancel subscription\b/g, // settings billing-portal button label
+  /\bManage or cancel subscription\b/g, // settings billing-portal button label (login-only page)
   /\/api\/subscribe\b/g, // free newsletter email-list signup endpoint (EmailCapture)
   /\bsubscription-cancellation email\b/g, // blog ai-break-up-text: describes a tone, not a plan
   /\bReaders subscribe to a \*person\*/g, // blog ai-clone-for-newsletter-writers: newsletter readers
@@ -74,10 +83,13 @@ for (const d of DIRS) {
       if (/no-paid-guard:\s*allow/.test(line)) return;
       // Competitor facts in blog prose (their plan names/prices) are not DoppelWriter paid tiers.
       if ((rel.startsWith("content/") || rel.startsWith("src/lib/")) && /Grammarly|OpenAI|ChatGPT|Hemingway|MemoryLake|QuillBot/.test(line) && !/DoppelWriter/.test(line)) return;
-      // Code comments in .ts/.tsx never render.
+      // Code comments in .ts/.tsx never render (TODO in a comment is a code note, not page copy).
       if (/\.tsx?$/.test(rel) && /^\s*(\/\/|\*|\/\*)/.test(line)) return;
+      if (/\.tsx$/.test(rel) && /\{\/\*.*\*\/\}\s*$/.test(line)) return;
       const text = ALLOW.reduce((t, re) => t.replace(re, ""), line);
-      for (const [re, why] of RULES) {
+      const loginOnly = LOGIN_ONLY.some((r) => r.test(rel));
+      const rules = loginOnly ? [] : PUBLIC_FILE.test(rel) ? [...RULES, ...PUBLIC_RULES] : RULES;
+      for (const [re, why] of rules) {
         if (re.test(text)) { hits.push(`${rel}:${i + 1} ${why}: ${line.trim().slice(0, 120)}`); break; }
       }
     });

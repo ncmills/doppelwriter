@@ -383,7 +383,16 @@ h1 { font-size: 1.5em; } h2 { font-size: 1.3em; } h3 { font-size: 1.1em; }
         <div className="mb-4 px-4 py-2.5 bg-[var(--color-surface-raised)] border border-[var(--color-brand)] flex items-center justify-between">
           <span className="text-[var(--color-fg)] text-sm">Verify your email to keep using DoppelWriter. Check your inbox for the verification link.</span>
           <button
-            onClick={() => fetch("/api/auth/signup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ resendVerification: true }) }).then(() => alert("Verification email sent!"))}
+            onClick={async () => {
+              try {
+                const res = await fetch("/api/auth/resend-verification", { method: "POST" });
+                const d = await res.json().catch(() => ({}));
+                if (res.ok) alert(d.alreadyVerified ? "Your email is already verified. Refresh the page." : "Verification email sent. Check your inbox and spam.");
+                else alert(d.error || "Could not send the email. Please try again later.");
+              } catch {
+                alert("Could not send the email. Check your connection and try again.");
+              }
+            }}
             className="text-xs text-[var(--color-brand)] hover:text-[var(--color-fg)] underline shrink-0 ml-4 uppercase tracking-[0.15em]"
           >
             Resend email
