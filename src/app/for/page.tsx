@@ -100,7 +100,7 @@ export default function ForIndexPage() {
             Try DoppelWriter Free
           </Link>
           <p className="text-[var(--color-fg-muted)] text-xs mt-3">
-            DoppelWriter works for any kind of writing. These are just starting points.
+            DoppelWriter works for any kind of writing. These are starting points.
           </p>
         </div>
       </main>
