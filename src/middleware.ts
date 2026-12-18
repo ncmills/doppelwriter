@@ -24,6 +24,7 @@ export default auth((req) => {
   const isStatic =
     pathname.startsWith("/_next") || pathname.includes("favicon") ||
     pathname === "/robots.txt" || pathname === "/sitemap.xml" ||
+    pathname === "/icon" || pathname === "/apple-icon" ||
     pathname.endsWith(".png") || pathname.endsWith(".jpg") || pathname.endsWith(".svg") ||
     pathname.endsWith(".ico") || pathname.endsWith(".webp") ||
     pathname.endsWith(".txt") || // llms.txt + indexnow key files in /public/
