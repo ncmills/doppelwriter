@@ -74,7 +74,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Third parties</h2>
             <p>
-              We do not sell, rent, or share your personal data with third parties. Period. Your data exists to make DoppelWriter work for you, and that&apos;s the only thing it&apos;s used for.
+              We do not sell or rent your personal data. We share it only with the service providers that run the site: Resend (email), Vercel (hosting and analytics), PostHog (product analytics). Your data exists to make DoppelWriter work for you, and that&apos;s the only thing it&apos;s used for.
             </p>
           </section>
 
