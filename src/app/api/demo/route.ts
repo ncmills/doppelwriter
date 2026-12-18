@@ -5,7 +5,9 @@ import { DEFAULT_DEMO_WRITER, resolveDemoWriter } from "@/lib/demo-writer";
 import { sql } from "@/lib/db";
 import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "@/lib/models";
-import { logLlmStreamUsage } from "@/lib/llm-usage-log";
+import { logLlmUsage } from "@/lib/llm-usage-log";
+import { warnIfTruncated } from "@/lib/model-text";
+import { CEILING_MESSAGE, costUsd, isOverCeiling, recordSpend, spentTodayUsd } from "@/lib/ai-spend";
 
 const client = new Anthropic();
 
@@ -86,6 +88,20 @@ export async function POST(request: NextRequest) {
     systemPrompt = profile.system_prompt;
   }
 
+  // DAILY CEILING (ANSWERS-1218-G): stop at 2.00 USD of AI spend per UTC day.
+  // Plain line to the visitor, never an error page. Fails open only if the
+  // spend read itself errors (logged), so a DB blip does not take the demo down.
+  try {
+    if (isOverCeiling(await spentTodayUsd())) {
+      return new Response(JSON.stringify({ error: CEILING_MESSAGE }), {
+        status: 429,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
+  } catch (e) {
+    console.error("[demo] spend read failed; serving", e);
+  }
+
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -105,7 +121,10 @@ export async function POST(request: NextRequest) {
             controller.enqueue(encoder.encode(event.delta.text));
           }
         }
-        await logLlmStreamUsage("/api/demo", CLAUDE_MODEL, response);
+        const msg = await response.finalMessage();
+        logLlmUsage("/api/demo", CLAUDE_MODEL, msg?.usage);
+        warnIfTruncated("/api/demo", msg);
+        await recordSpend(costUsd(CLAUDE_MODEL, msg?.usage));
         controller.close();
       } catch (err) {
         console.error("Demo stream error:", err);
