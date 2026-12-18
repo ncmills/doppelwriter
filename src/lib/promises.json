@@ -49,7 +49,7 @@
  },
  {
   "page": "src/app/privacy/page.tsx",
-  "sentence": "we do not sell, rent",
+  "sentence": "we do not sell or rent your personal data",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "UNPROVEN: we don't sell or share data"
  },
