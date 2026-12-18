@@ -24,12 +24,12 @@ export default function PricingPage() {
 
       <main className="max-w-2xl mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <h1 className="text-3xl sm:text-4xl font-bold text-center mb-3 font-[family-name:var(--font-display)]">DoppelWriter is free</h1>
-        <p className="text-[var(--color-fg-muted)] text-center mb-10">Every account gets 20 edits a month. No credit card, no trial.</p>
+        <p className="text-[var(--color-fg-muted)] text-center mb-10">Every account gets 50 edits a month. No credit card, no trial.</p>
 
         <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-6 sm:p-8">
           <h2 className="text-xl font-semibold mb-4 font-[family-name:var(--font-display)]">What&apos;s included</h2>
           <ul className="space-y-2 text-sm text-[var(--color-fg-muted)] mb-8">
-            <li>20 edits a month on every account</li>
+            <li>50 edits a month on every account</li>
             <li>Voices: clone your own or use the curated writer profiles</li>
             <li>Custom voice builds</li>
             <li>Email import</li>

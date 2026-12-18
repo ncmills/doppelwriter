@@ -29,7 +29,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">What DoppelWriter is</h2>
             <p>
-              DoppelWriter is an AI-powered writing tool that analyzes voice patterns and helps you write in any style. You can clone your own voice, use pre-built profiles of famous writers, or request custom profiles. DoppelWriter is free, with 20 edits a month on every account.
+              DoppelWriter is an AI-powered writing tool that analyzes voice patterns and helps you write in any style. You can clone your own voice, use pre-built profiles of famous writers, or request custom profiles. DoppelWriter is free, with 50 edits a month on every account.
             </p>
           </section>
 
@@ -57,7 +57,7 @@ export default function TermsPage() {
           <section>
             <h2 className="font-[family-name:var(--font-display)] text-xl font-semibold text-[var(--color-fg)] mb-3">Payment terms</h2>
             <p>
-              DoppelWriter is free, and every account gets 20 edits a month. Voices, custom voice builds and email import are free for everyone.
+              DoppelWriter is free, and every account gets 50 edits a month. Voices, custom voice builds and email import are free for everyone.
             </p>
           </section>
 

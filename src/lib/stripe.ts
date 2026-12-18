@@ -19,7 +19,7 @@ export function getStripe(): Stripe {
 export const PLANS = {
   free: {
     name: "Free",
-    monthlyLimit: FREE_MONTHLY_EDIT_CAP, // hard cap; 20 edits/month, NO-PAID-TIERS-2; Nick may change it
+    monthlyLimit: FREE_MONTHLY_EDIT_CAP, // hard cap; 50 edits/month, NO-PAID-TIERS-2; Nick may change it
     personalProfiles: Infinity, // NO-PAID-TIERS-2: unlimited voices free for everyone
     allWriters: true,
     customWriterBuilds: true, // NO-PAID-TIERS-2: custom voice builds free for everyone
