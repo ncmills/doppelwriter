@@ -41,7 +41,7 @@ const offerings: { title: string; body: string; href: string; cta: string }[] = 
   },
   {
     title: "Free, with a monthly cap",
-    body: "Free for everyone, no card required: 20 edits a month, and the count resets on the 1st.",
+    body: "Free for everyone, no card required: 50 edits a month, and the count resets on the 1st.",
     href: "/pricing",
     cta: "See pricing",
   },
@@ -88,7 +88,7 @@ const faqs = [
   },
   {
     q: "Is DoppelWriter free?",
-    a: "Yes. DoppelWriter is free, with no credit card and nothing to buy. Every account gets 20 edits a month, and your count resets on the 1st of each month.",
+    a: "Yes. DoppelWriter is free, with no credit card and nothing to buy. Every account gets 50 edits a month, and your count resets on the 1st of each month.",
   },
 ];
 

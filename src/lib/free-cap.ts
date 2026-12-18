@@ -1,6 +1,6 @@
 // One free plan for everyone (CONTROL NO-PAID-TIERS-2, 2026-11-28).
-// 20 edits/month, NO-PAID-TIERS-2; Nick may change it.
-export const FREE_MONTHLY_EDIT_CAP = 20;
+// 50 edits/month, NO-PAID-TIERS-2; Nick may change it.
+export const FREE_MONTHLY_EDIT_CAP = 50;
 
 /** First instant of next calendar month (UTC), when the monthly count resets. */
 export function nextResetDate(now: Date = new Date()): Date {

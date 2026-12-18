@@ -151,7 +151,7 @@ export default function AlternativesIndexPage() {
             Try DoppelWriter free
           </h2>
           <p className="text-[var(--color-fg-muted)] mb-8">
-            20 edits a month. No credit card. See how your writing sounds when AI actually
+            50 edits a month. No credit card. See how your writing sounds when AI actually
             matches your voice.
           </p>
           <Link

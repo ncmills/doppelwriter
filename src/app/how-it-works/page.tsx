@@ -34,7 +34,7 @@ const faqs = [
   },
   {
     q: "How much does it cost?",
-    a: "DoppelWriter is free. Every account gets 20 edits a month. No credit card required, no trial period, no bait-and-switch. Voices, custom voice builds and email import are free for everyone.",
+    a: "DoppelWriter is free. Every account gets 50 edits a month. No credit card required, no trial period, no bait-and-switch. Voices, custom voice builds and email import are free for everyone.",
   },
   {
     q: "Is my writing data safe?",
@@ -194,7 +194,7 @@ export default function HowItWorksPage() {
         <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold mb-4">
           Ready to hear your own voice?
         </h2>
-        <p className="text-[var(--color-fg-muted)] mb-8">Try it free — 20 edits a month, no credit card.</p>
+        <p className="text-[var(--color-fg-muted)] mb-8">Try it free — 50 edits a month, no credit card.</p>
         <Link
           href="/signup"
           className="inline-block px-8 py-3 bg-[var(--color-fg)] text-[var(--color-surface)] hover:bg-[var(--color-brand)] rounded-[2px] font-medium text-lg transition-colors"
@@ -233,7 +233,7 @@ export default function HowItWorksPage() {
             className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-4 transition-colors hover:border-[var(--color-fg)] block text-center"
           >
             <p className="font-medium text-sm mb-1">Pricing</p>
-            <p className="text-xs text-[var(--color-fg-muted)]">Free: 20 edits a month, resets on the 1st</p>
+            <p className="text-xs text-[var(--color-fg-muted)]">Free: 50 edits a month, resets on the 1st</p>
           </Link>
         </div>
       </section>

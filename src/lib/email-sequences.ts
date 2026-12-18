@@ -5,7 +5,7 @@ import { FREE_MONTHLY_EDIT_CAP } from "./free-cap";
 /** Free-plan monthly allowance, as quoted in the day-5 email. */
 export const FREE_MONTHLY_LIMIT = FREE_MONTHLY_EDIT_CAP;
 /** Day-5 email only goes to people actually near the limit. */
-export const SCARCITY_MIN_USED = 18;
+export const SCARCITY_MIN_USED = 45; // 90% of the 50-edit cap (was 18 of 20)
 
 const BASE_URL = process.env.NEXTAUTH_URL || "https://doppelwriter.com";
 

@@ -12,14 +12,14 @@ const day5 = SEQUENCES.find((s) => s.key === "day5_scarcity")!;
 const subject = (used: number) => (typeof day5.subject === "function" ? day5.subject({ used }) : day5.subject);
 
 describe("day-5 scarcity email", () => {
-  it("does not send at used=3 or 17", () => {
+  it("does not send at used=3 or 44", () => {
     expect(day5.condition!({ used: 3, hasProfile: false })).toBe(false);
-    expect(day5.condition!({ used: 17, hasProfile: false })).toBe(false);
+    expect(day5.condition!({ used: 44, hasProfile: false })).toBe(false);
   });
-  it.each([18, 20])("sends at used=%i and quotes that exact count", (used) => {
+  it.each([45, 50])("sends at used=%i and quotes that exact count", (used) => {
     expect(day5.condition!({ used, hasProfile: false })).toBe(true);
     expect(subject(used)).not.toMatch(/\d/); // subject states no count it cannot know
-    expect(day5.html("Ann", "a@b.co", { used })).toContain(`used ${used} of your 20`);
+    expect(day5.html("Ann", "a@b.co", { used })).toContain(`used ${used} of your 50`);
   });
 });
 
@@ -35,7 +35,7 @@ describe("sequence copy", () => {
   });
   // SN VETO (PR 53): DoppelWriter is free (NO-PAID-TIERS-2). No drip sells Pro, quotes a price,
   // links /pricing or says upgrade, in its subject or body.
-  it.each([3, 15, 18, 20])("no drip mentions Pro, a price, /pricing or upgrade (used=%i)", (used) => {
+  it.each([3, 15, 45, 50])("no drip mentions Pro, a price, /pricing or upgrade (used=%i)", (used) => {
     for (const s of SEQUENCES) {
       const subj = typeof s.subject === "function" ? s.subject({ used }) : s.subject;
       const text = subj + "\n" + s.html("x", "a@b.co", { used });
