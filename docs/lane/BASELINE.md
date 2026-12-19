@@ -10,7 +10,7 @@ Rule: PASS only with proof from the live system taken today. Live checks are GET
 | # | Line (from TARGET-STATE-1217) | Source date | Status | Proof (today, 2026-12-17) |
 |---|---|---|---|---|
 | A1 | Goal: a free writing tool with a usage cap | 11-28 | PASS | /pricing visible text: "DoppelWriter is free. Every account gets 20 edits a month. No credit card, no trial." |
-| A2 | A homepage toggle to choose writers other than Hemingway | 12-08 | FAIL | Homepage server HTML names Hemingway ("Hemingway, or any author", "Hemingway. Or your mom.") but shows no toggle control. Rendered check NOT MEASURED: shared Playwright browser (mcp-chrome-68b0e5f) held by another session. |
+| A2 | A homepage toggle to choose writers other than Hemingway | 12-08 | FAIL (live NOT MEASURED) | 2026-12-19: the toggle code is on origin/main as 025282f, merged via PR 96 (`git log origin/main`). Live check of doppelwriter.com failed this run: WebFetch returned PROVENANCE_REQUIRED (permission prompt not answered), a permanent failure for that URL. Status stays FAIL until a live read shows the control. |
 | A3 | The authors page shows pictures of the writers | 12-08 | PASS | /write-like (the page /writers redirects to) carries 127 writer photo URLs; 127 of 127 return 200 today (~/work/doppel-lane/wl.html). Rendered look NOT MEASURED (same browser block). |
 | A4 | An agent adds a few new writers a week on the API | 12-08 | FAIL | Not built. Paid API work: needs a ruling (questions-doppel item 9). |
 | A5 | One logo used consistently | 12-08 | FAIL | Source check passes: same D_PATH and offset in src/components/Logo.tsx, src/app/icon.svg, src/app/opengraph-image.tsx. Rendered nav, icon, OG and apple-icon check NOT MEASURED (browser block). |
