@@ -7,3 +7,4 @@
 - A8 SEO playbook checklist: clears CONTROL (SN confirms the checklist). Default: draft stays at ~/ops/ctl-out/doppel-seo-playbook-draft-1218.md.
 - Migration 0002 applied to Neon: clears CONTROL (the merge runs the migration by hand). Default: app fails open until applied, logged.
 - Other AI routes (write, refine) under the 2.00 ceiling: CONTROL (next PR). Default: only /api/demo gated now.
+- A2 live check (homepage writer toggle): clears NICK (answer the doppelwriter.com fetch permission prompt; refused PROVENANCE_REQUIRED on 12-19 runs). Default: FAIL stays, live NOT MEASURED; the lane moves on.
