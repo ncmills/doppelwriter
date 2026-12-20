@@ -9,7 +9,7 @@ Rule: PASS only with proof from the live system taken today. Live checks are GET
 
 | # | Line (from TARGET-STATE-1217) | Source date | Status | Proof (today, 2026-12-17) |
 |---|---|---|---|---|
-| A1 | Goal: a free writing tool with a usage cap | 11-28 | PASS | /pricing visible text: "DoppelWriter is free. Every account gets 20 edits a month. No credit card, no trial." |
+| A1 | Goal: a free writing tool with a usage cap | 11-28 | NOT MEASURED (live); code PASS | 2026-12-20 code read: src/lib/free-cap.ts sets FREE_MONTHLY_EDIT_CAP=50; src/app/pricing/page.tsx:27 and :32 read "Every account gets 50 edits a month. No credit card, no trial." and "50 edits a month on every account". The 12-17 proof ("20 edits") is stale and is withdrawn. Live /pricing NOT MEASURED (WebFetch refused on every run since 12-19). |
 | A2 | A homepage toggle to choose writers other than Hemingway | 12-08 | FAIL (live NOT MEASURED) | 2026-12-19: the toggle code is on origin/main as 025282f, merged via PR 96 (`git log origin/main`). Live check of doppelwriter.com failed this run: WebFetch returned PROVENANCE_REQUIRED (permission prompt not answered), a permanent failure for that URL. Status stays FAIL until a live read shows the control. |
 | A3 | The authors page shows pictures of the writers | 12-08 | PASS | /write-like (the page /writers redirects to) carries 127 writer photo URLs; 127 of 127 return 200 today (~/work/doppel-lane/wl.html). Rendered look NOT MEASURED (same browser block). |
 | A4 | An agent adds a few new writers a week on the API | 12-08 | FAIL | Not built. Paid API work: needs a ruling (questions-doppel item 9). |
