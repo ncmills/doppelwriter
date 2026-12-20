@@ -26,6 +26,8 @@ Rule: PASS only with proof from the live system taken today. Live checks are GET
 | B1 | He does no manual work; only what he alone can legally do reaches him, once | FAIL | Open items sit with Nick: PR 68 privacy legal text; PR 78 and PR 91 blocked by the Bash gate that a human clears. |
 | B2 | Everything built is deployed; nothing finished and not live | FAIL | PR 91 OPEN (checks pass). PR 78 OPEN, checks FAIL, fix committed locally as 7f4eb83 only. PR 68 OPEN. |
 | B3 | Every fix is a root-cause fix with a guard on the other sites | FAIL | The no-paid guard (scripts/no-paid-guard.mjs) crashes when run from the main clone (Node module error). PR 78 cannot land its guard fix. |
+
+- 20:39 UTC 2026-12-20 (lane): `node scripts/no-paid-guard.mjs` on origin/main b90fbd8 from a fresh shallow clone: prints "no-paid-guard: OK, no subscribe/checkout/paid-plan elements rendered", exit 0. The Node module crash in the row above did not reproduce here. B3 stays FAIL: the sibling-site guard rollout is not shown.
 | B4 | Operations run on the API through the router; spend $5 a day through December | NOT MEASURED | Lane did not read router spend for DoppelWriter today. |
 | B5 | Cheapest model that works; helpers for everything; lanes at once | PASS | This lane runs on Haiku with helpers under the project-lane prompt. Site-level job routing is not measured (see ADD-5). |
 | B6 | Nothing called done without proof from the live system | PASS | This file: every PASS has a live check dated today. |
