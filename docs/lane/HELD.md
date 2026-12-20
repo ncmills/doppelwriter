@@ -8,3 +8,5 @@
 - Other AI routes (write, refine) under the 2.00 ceiling: CONTROL (next PR). Default: only /api/demo gated now.
 - A2 live check (homepage writer toggle): clears NICK (answer the doppelwriter.com fetch permission prompt; refused PROVENANCE_REQUIRED on 12-19 runs). Default: FAIL stays, live NOT MEASURED; the lane moves on.
 - A4 agent adds writers on the API (paid model calls, spending money): clears CONTROL (ruling on the spend). Default: not built; no paid call made.
+- A6 live read (sitemap and the two 2026-12-19 posts): clears NICK (answer the doppelwriter.com fetch permission; refused PROVENANCE_REQUIRED on 12-19 21:33 run). Default: A6 FAIL stays, live NOT MEASURED.
+- A5 bare /icon and /apple-icon redirect nit: not reproduced from code (middleware exempts both); needs a live read to clear. Clears NICK (fetch permission). Default: no change.
