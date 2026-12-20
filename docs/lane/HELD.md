@@ -7,3 +7,4 @@
 - Migration 0002 applied to Neon: clears CONTROL (the merge runs the migration by hand). Default: app fails open until applied, logged.
 - Other AI routes (write, refine) under the 2.00 ceiling: CONTROL (next PR). Default: only /api/demo gated now.
 - A2 live check (homepage writer toggle): clears NICK (answer the doppelwriter.com fetch permission prompt; refused PROVENANCE_REQUIRED on 12-19 runs). Default: FAIL stays, live NOT MEASURED; the lane moves on.
+- A4 agent adds writers on the API (paid model calls, spending money): clears CONTROL (ruling on the spend). Default: not built; no paid call made.
