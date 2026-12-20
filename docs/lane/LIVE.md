@@ -1,6 +1,6 @@
 # LIVE (written by the Mac mini live probe, not by hand)
 
-Read https://doppelwriter.com from the Mac mini at 2026-12-19 17:02 ET. Plain HTTPS GET, no browser, no form submitted.
+Read https://doppelwriter.com from the Mac mini at 2026-12-20 06:48 ET. Plain HTTPS GET, no browser, no form submitted.
 
 | path | status | final URL | title | description | robots meta |
 |---|---|---|---|---|---|
@@ -12,8 +12,8 @@ Read https://doppelwriter.com from the Mac mini at 2026-12-19 17:02 ET. Plain HT
 | /robots.txt | 200 | /robots.txt | - | - | - |
 | /sitemap.xml | 200 | /sitemap.xml | - | - | - |
 
-Sitemap: 295 URLs (45 under /blog/).
-Newest sitemap lastmod: 2026-12-11.
+Sitemap: 297 URLs (47 under /blog/).
+Newest sitemap lastmod: 2026-12-19.
 
 Sample of 15 sitemap URLs (status, title, robots):
 
@@ -31,4 +31,4 @@ Sample of 15 sitemap URLs (status, title, robots):
 - /write/formal-letter: 200, Write My Formal Letter — AI Formal Letter Writer | DoppelWriter, robots index, follow
 - /write/real-estate-listing: 200, Write My Real Estate Listing — AI Real Estate Listing Writer | DoppelWriter, robots index, follow
 - /blog/linkedin-post-that-doesnt-sound-like-linkedin: 200, How to Write a LinkedIn Post That Doesn't Sound Like LinkedIn | DoppelWriter, robots index, follow
-- /blog/maid-of-honor-speech-generator: 200, Maid of Honor Speech Generator: What Makes Hers Different From His | DoppelWriter, robots index, follow
+- /blog/ai-tools-for-writing-styles: 200, AI Tools for Writing Styles: Which Ones Actually Learn Your Voice? | DoppelWriter, robots index, follow
