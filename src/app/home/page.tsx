@@ -5,7 +5,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import Nav from "@/components/Nav";
 import WriterAvatar from "@/components/WriterAvatar";
-import { CURATED_WRITERS } from "@/lib/writer-data";
+import { CURATED_WRITERS, WRITER_PROFILE_COUNT } from "@/lib/writer-data";
 import { identifyUser } from "@/lib/analytics";
 
 interface Draft {
@@ -141,7 +141,7 @@ export default function HomePage() {
             </Link>
             <Link href="/write"
               className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-6 transition-colors hover:border-[var(--color-fg)] group">
-              <div className="text-2xl mb-2">100+</div>
+              <div className="text-2xl mb-2">{WRITER_PROFILE_COUNT}</div>
               <h3 className="font-semibold group-hover:text-[var(--color-brand)] transition-colors">Browse All Voices</h3>
               <p className="text-[var(--color-fg-muted)] text-xs mt-1">Authors, politicians, scientists, comedians, and more.</p>
             </Link>
