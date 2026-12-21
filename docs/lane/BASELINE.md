@@ -79,7 +79,7 @@ Each verified row is a FAIL line. Fixed as classes in helper branches, not pushe
 | D1 | Canonical and og:url point to the homepage on inner pages; og:title reuses the homepage title | /write, /privacy, /terms | FAIL, fix on branch fix/doppel-meta-1217 (helper) | Live today: canonical and og:url = https://doppelwriter.com on /write, /privacy, /terms, /login, /signup. |
 | D2 | Pages with the homepage <title> | /login, /signup | FAIL, fix on branch fix/doppel-meta-1217 | Live today: both titles = "DoppelWriter — AI Writing That Sounds Like You". |
 | D3 | Template pages missing the brand suffix in title | /write/<template> (5 pages) | FAIL, fix on branch fix/doppel-meta-1217 | Source step in helper brief. |
-| D4 | Counts disagree: 140+ vs 129+ vs 100+ writer profiles | /alternatives/chatgpt, /write-like/authors, /vs/* | FAIL, fix on branch fix/doppel-copy-1217 (derive from data) | Live today: /alternatives/chatgpt "140+ famous writer voices" and "140+ curated profiles"; /write-like/authors "All 129+ Writer Voice Profiles". |
+| D4 | Counts disagree: 140+ vs 129+ vs 100+ writer profiles | /alternatives/chatgpt, /write-like/authors, /vs/*, / (homepage tile) | CODE FIXED on branch lane/writer-count-20261220-2234 (live NOT MEASURED) | 2026-12-20 code read on origin/main b90fbd8: no "140+" or "129+" left in src/ or content/ except the blog post fixed in this branch. This branch: src/app/home/page.tsx tile "100+" now reads {WRITER_PROFILE_COUNT} (129, from src/lib/writer-data.ts); content/blog/dual-writer.mdx "129+" now "129" (the curated list has exactly 129). Left as is: /vs/grammarly "and 100+ more" (accurate: 129 minus the three named writers). Checks: no-paid-guard OK, guard-promises OK, tsc rc 0, lint rc 0, vitest 56 files / 490 passed, next build rc 0. Live read NOT MEASURED. |
 | D5 | Apostrophes and accents: "Other Authors Voices"; "Cliches"; "Brene Brown"; lowercase "linkedin" | Hemingway, Dr. Seuss, /write/linkedin-post, /write-like/authors | FAIL, fix on branch fix/doppel-copy-1217 | Helper brief. |
 | D6 | Meta keywords "write like Paul Graham" on other authors' pages | Hemingway, Dr. Seuss | FAIL, fix on branch fix/doppel-copy-1217 | Helper brief. |
 | D7 | Carousel control labelled "Show writers 9–9" | homepage | FAIL, fix on branch fix/doppel-copy-1217 | Helper brief. |
@@ -87,7 +87,7 @@ Each verified row is a FAIL line. Fixed as classes in helper branches, not pushe
 | D9 | Slug write-a-essay-for-me (should be "an essay") | /blog/write-a-essay-for-me | FAIL, WAITS (renaming a live URL needs a redirect decision) | In questions-doppel.md. |
 | D10 | Privacy: "We do not sell, rent, or share your personal data with third parties. Period." next to named services (Resend, Vercel Analytics, PostHog) | /privacy | FAIL, WAITS (legal wording, Nick) | In questions-doppel.md, two versions side by side. |
 | D11 | duo-writer blog free-tier text (1 voice profile, 3 writer profiles, "higher plans") vs /pricing and /terms ("free, no paid plans") | /blog/duo-writer | FAIL, WAITS (pricing and claims copy) | In questions-doppel.md, two versions side by side. |
-| D12 | Writer-count/price-type copy on other pages (rows 4 and 8 of the CSV) | see D4 | FAIL, fix as D4 | — |
+| D12 | Writer-count/price-type copy on other pages (rows 4 and 8 of the CSV) | see D4 | FIXED in code as D4 (see D4); live NOT MEASURED | — |
 
 CSV rows map to D1 (3 rows), D2 (2), D3 (1), D4 (2), D5 (4), D6 (2), D7 (1), D8 (2), D9 (1), D10 (1), D11 (1). Total 17 rows; no row is dropped.
 
