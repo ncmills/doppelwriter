@@ -48,6 +48,9 @@ export async function POST(request: NextRequest) {
   if (!draft || !profileId) {
     return new Response(JSON.stringify({ error: "Missing draft or profileId" }), { status: 400 });
   }
+  if (typeof draft !== "string") {
+    return new Response(JSON.stringify({ error: "Draft must be text" }), { status: 400 });
+  }
   if (draft.length > 50000) {
     return new Response(JSON.stringify({ error: "Input too long" }), { status: 400 });
   }

@@ -44,6 +44,23 @@ describe("POST /api/generate validation wiring", () => {
   });
 });
 
+describe("POST /api/generate and /api/editor text-only input", () => {
+  it.each([[5], [{ length: 1 }], [["a"]]])("brief %j (not text) -> 400, no profile check, no model call", async (brief) => {
+    const { POST } = await import("./route");
+    const res = await POST(post("https://x/api/generate", { brief, profileId: 1 }) as never);
+    expect(res.status).toBe(400);
+    expect(verifyProfileAccess).not.toHaveBeenCalled();
+    expect(generateDraft).not.toHaveBeenCalled();
+  });
+  it.each([[5], [{ length: 1 }], [["a"]]])("draft %j (not text) -> 400, no profile check, no model call", async (draft) => {
+    const { POST } = await import("../editor/route");
+    const res = await POST(post("https://x/api/editor", { draft, profileId: 1 }) as never);
+    expect(res.status).toBe(400);
+    expect(verifyProfileAccess).not.toHaveBeenCalled();
+    expect(editDraft).not.toHaveBeenCalled();
+  });
+});
+
 describe("POST /api/editor validation wiring", () => {
   it("instructions over the cap -> 400, no profile check, no model call", async () => {
     const { POST } = await import("../editor/route");

@@ -50,6 +50,9 @@ export async function POST(request: NextRequest) {
   if (!brief || !profileId) {
     return new Response(JSON.stringify({ error: "Missing brief or profileId" }), { status: 400 });
   }
+  if (typeof brief !== "string") {
+    return new Response(JSON.stringify({ error: "Brief must be text" }), { status: 400 });
+  }
   if (brief.length > 50000) {
     return new Response(JSON.stringify({ error: "Input too long" }), { status: 400 });
   }
