@@ -1,6 +1,6 @@
 # LIVE (written by the Mac mini live probe, not by hand)
 
-Read https://doppelwriter.com from the Mac mini at 2026-12-22 06:48 ET. Plain HTTPS GET, no browser, no form submitted.
+Read https://doppelwriter.com from the Mac mini at 2026-12-23 06:48 ET. Plain HTTPS GET, no browser, no form submitted.
 
 | path | status | final URL | title | description | robots meta |
 |---|---|---|---|---|---|
