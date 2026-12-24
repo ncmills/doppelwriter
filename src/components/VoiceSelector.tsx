@@ -72,7 +72,7 @@ export default function VoiceSelector({ selectedId, selectedName, onSelect, open
 
   const handleSelect = (p: { id: number | null; name: string; writer_name?: string | null; writer_category?: string | null; has_profile?: boolean }) => {
     if (p.id && p.has_profile !== false) {
-      trackWriterSelected(p.writer_name || p.name, p.writer_category || "custom");
+      trackWriterSelected(p.writer_name || "personal", p.writer_category || "custom");
       onSelect(p.id, p.writer_name || p.name);
       onClose();
     } else {

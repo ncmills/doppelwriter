@@ -121,7 +121,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
 
   const handleEdit = useCallback(async () => {
     if (!draft) return;
-    trackEdit(profileName);
+    trackEdit();
     const result = await handleStream("/api/editor", { draft, profileId, instructions: instructions || undefined });
     if (result) {
       aiOutputRef.current = result; // Store AI's raw output for comparison
@@ -138,7 +138,7 @@ export default function Workspace({ profileId, profileName, defaultMode }: { pro
 
   const handleGenerate = useCallback(async () => {
     if (!brief) return;
-    trackGenerate(profileName);
+    trackGenerate();
     await handleStream("/api/generate", {
       brief, profileId,
       wordCount: wordCount ? Number(wordCount) : undefined,

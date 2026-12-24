@@ -13,9 +13,25 @@ export function trackEvent(eventName: string, properties?: Record<string, unknow
   posthog.capture(eventName, properties);
 }
 
+// Only these person properties may leave the browser. Any other key (email, name, typed text)
+// is dropped here, so no caller can send it.
+const IDENTIFY_ALLOWED_PROPERTIES = ["plan"] as const;
+
+// Earlier builds sent these. Cleared once per page load so returning users stop carrying them.
+const LEGACY_PERSON_PROPERTIES = ["email", "name"];
+let legacyPersonPropertiesCleared = false;
+
 export function identifyUser(userId: string, properties?: Record<string, unknown>): void {
   if (!isPostHogLoaded()) return;
-  posthog.identify(userId, properties);
+  const allowed: Record<string, unknown> = {};
+  for (const key of IDENTIFY_ALLOWED_PROPERTIES) {
+    if (properties && key in properties) allowed[key] = properties[key];
+  }
+  posthog.identify(userId, allowed);
+  if (!legacyPersonPropertiesCleared) {
+    legacyPersonPropertiesCleared = true;
+    posthog.unsetPersonProperties(LEGACY_PERSON_PROPERTIES);
+  }
 }
 
 // Funnel events
@@ -32,16 +48,17 @@ export function trackFirstGeneration(): void {
   trackEvent("first_generation");
 }
 
-export function trackEdit(profileName?: string): void {
-  trackEvent("edit_started", { profile: profileName });
+// Voice names are typed by the user, so they are never sent.
+export function trackEdit(): void {
+  trackEvent("edit_started");
 }
 
-export function trackGenerate(profileName?: string): void {
-  trackEvent("generate_started", { profile: profileName });
+export function trackGenerate(): void {
+  trackEvent("generate_started");
 }
 
-export function trackVoiceProfileCreated(name?: string): void {
-  trackEvent("voice_profile_created", { name });
+export function trackVoiceProfileCreated(): void {
+  trackEvent("voice_profile_created");
 }
 
 export function trackProfileBuildStarted(): void {

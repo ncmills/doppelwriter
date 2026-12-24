@@ -40,8 +40,6 @@ export default function HomePage() {
   useEffect(() => {
     if (session?.user?.id) {
       identifyUser(session.user.id, {
-        email: session.user.email,
-        name: session.user.name,
         plan: (session.user as Record<string, unknown>).plan,
       });
     }
