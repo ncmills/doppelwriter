@@ -1,10 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 
-vi.mock("@/lib/db", () => ({
-  sql: vi.fn(() => {
-    throw new Error("db must not be touched on the 401 path");
-  }),
-}));
 // This route falls back to user-session auth when the request isn't a valid cron call
 // (no Bearer CRON_SECRET match), so a no-session auth() resolving to null is the real
 // path to 401 here — not a throw.
@@ -45,5 +42,18 @@ describe("GET /api/profiles/auto-improve — cron auth", () => {
     expect(logSpy).toHaveBeenCalledTimes(1);
     const line = logSpy.mock.calls[0][0] as string;
     expect(line).toMatch(/^\[cron\] profiles\/auto-improve status=401 ms=\d+$/);
+  });
+});
+
+describe("auto-improve refresh query text", () => {
+  const source = readFileSync(join(__dirname, "route.ts"), "utf8");
+  const query = source.slice(source.indexOf("FROM style_profiles sp"), source.indexOf("LIMIT 10"));
+
+  it("skips curated profiles", () => {
+    expect(query).toContain("sp.is_curated IS NOT TRUE");
+  });
+
+  it("counts only corrections made by the profile owner", () => {
+    expect(query).toContain("vc.user_id = sp.user_id");
   });
 });

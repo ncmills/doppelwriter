@@ -40,6 +40,8 @@ export const GET = withCronLog("profiles/auto-improve", async (request: NextRequ
       FROM style_profiles sp
       JOIN voice_corrections vc ON vc.profile_id = sp.id
       WHERE vc.created_at > sp.updated_at
+        AND sp.is_curated IS NOT TRUE
+        AND vc.user_id = sp.user_id
       GROUP BY sp.id, sp.name, sp.updated_at
       HAVING COUNT(vc.id) >= 3
       ORDER BY COUNT(vc.id) DESC
