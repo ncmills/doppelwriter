@@ -1,6 +1,5 @@
 import Link from "next/link";
 import Logo from "@/components/Logo";
-import { NetworkFooter } from "@/components/NetworkFooter";
 
 /**
  * The site footer — one component, every page.
@@ -17,11 +16,15 @@ import { NetworkFooter } from "@/components/NetworkFooter";
  * /alternatives/*, /analyze/* — carrying zero links to the legal cluster it
  * belongs to, and no path back into the product beyond one pricing link.
  *
- * The cross-site list is NetworkFooter now, not the old CrossSiteList. That
+ * The cross-site list was NetworkFooter, not the old CrossSiteList. That
  * component held a SECOND hardcoded copy of the cluster (aissdi,
  * idonthaveawill) while src/lib/network-sites.ts held the first — two lists
  * that had to agree and nothing making them. It also revealed its links with
  * an IntersectionObserver, so with JS off they were in the DOM and invisible.
+ *
+ * Job 25 (2026-12-24): the owner replaced the 2026-08-18 one-way funnel
+ * ruling. This footer no longer renders NetworkFooter, so it links to neither
+ * aissdi nor idonthaveawill. The links were removed on the owner's decision.
  *
  * /embed/* keeps its own one-line attribution footer. Those pages render
  * inside somebody else's iframe; a full site footer there is not chrome, it
@@ -104,15 +107,9 @@ export function SiteFooter() {
           ))}
         </div>
 
-        {/* The cross-site strip. It was <CrossSiteList /> — a SECOND hardcoded
-            copy of the cluster list, rendered only on the homepage, revealed by
-            an IntersectionObserver so the links were invisible without JS.
-            NetworkFooter reads src/lib/network-sites.ts, the list the blog pages
-            already used, so there is one source now instead of two that had to
-            agree and nothing making them. */}
-        <div className="border-t border-[var(--color-border)] pt-8 mb-8">
-          <NetworkFooter currentDomain="doppelwriter.com" />
-        </div>
+        {/* The "More free tools" strip (NetworkFooter) was removed from this
+            footer on the owner's decision, Job 25, 2026-12-24. It replaced the
+            2026-08-18 one-way funnel ruling. The footer links to no sister site. */}
 
         {/* Bottom bar */}
         <div className="border-t border-[var(--color-border)] pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] uppercase tracking-[0.2em] text-[var(--color-fg-muted)]">

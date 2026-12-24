@@ -6,7 +6,9 @@
  * funnels UPSTREAM toward higher-priority sites only.
  * Cluster priority: aissdi > idonthaveawill > doppelwriter > imfrustrated.
  * This site (doppelwriter, priority 3) links ONLY to sites above it → aissdi, idonthaveawill.
- * Nick reconfirmed the one-way funnel on 2026-08-18: it is deliberate, and it stays.
+ * Nick reconfirmed the one-way funnel on 2026-08-18. Job 25 (2026-12-24): the owner
+ * replaced that ruling. The site footer (src/components/SiteFooter.tsx) no longer
+ * renders this list; the links were removed on the owner's decision.
  * Never add a Planning-cluster or Peptide-cluster site here, and never a personal site.
  *
  * This is now the ONLY list. `src/components/CrossSiteList.tsx` held a second,
