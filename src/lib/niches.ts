@@ -111,7 +111,7 @@ export const NICHES: Niche[] = [
       },
       {
         q: "Is my clients' writing data secure?",
-        a: "Absolutely. All uploaded samples and generated content are encrypted and isolated per account. We never train on your data or share it. Your clients' voices stay private.",
+        a: "Absolutely. We never train on your data or share it. Your clients' voices stay private.",
       },
     ],
   },

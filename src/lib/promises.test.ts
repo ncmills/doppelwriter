@@ -118,5 +118,4 @@ describe("promises", () => {
   it.todo("UNPROVEN: we don't sell or share data");
   it.todo("UNPROVEN: we don't claim IP over input or output");
   it.todo("UNPROVEN: account and data deletion by email is a manual process");
-  it.todo("UNPROVEN: uploaded samples are encrypted");
 });

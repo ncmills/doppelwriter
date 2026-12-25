@@ -124,11 +124,5 @@
   "sentence": "we never train on your data or share it",
   "test_file": "src/lib/promises.test.ts",
   "test_name": "UNPROVEN: we don't use your content to train models"
- },
- {
-  "page": "src/lib/niches.ts",
-  "sentence": "encrypted and isolated per account",
-  "test_file": "src/lib/promises.test.ts",
-  "test_name": "UNPROVEN: uploaded samples are encrypted"
  }
 ]
