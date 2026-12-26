@@ -4,7 +4,7 @@ import { auth } from "@/lib/auth";
 import { reviseDraft } from "@/lib/editor";
 import { checkUsage, checkRateLimit, claimUsage, verifyProfileAccess } from "@/lib/usage";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   const session = await auth();

@@ -6,7 +6,7 @@ import { checkUsage, checkRateLimit, claimUsage, verifyProfileAccess } from "@/l
 import { trackServerEvent } from "@/lib/track";
 import { validateEditInput } from "@/lib/generate-input";
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 export async function POST(request: NextRequest) {
   const session = await auth();

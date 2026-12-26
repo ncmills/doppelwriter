@@ -8,6 +8,9 @@ import { getVoiceSystemPrompt } from "./voice-prompt";
 
 const client = new Anthropic();
 
+const TOO_LONG_NOTE =
+  "\n\n[This draft is too long to edit in one go. The text above is unfinished. Try it in two parts.]";
+
 export interface DiffChunk {
   value: string;
   added?: boolean;
@@ -64,6 +67,8 @@ ${cleanDraft}`;
     }
   }
   await logLlmStreamUsage("lib:editor.editDraft", CLAUDE_MODEL, stream);
+  const final = await stream.finalMessage();
+  if (final?.stop_reason === "max_tokens") yield TOO_LONG_NOTE;
 }
 
 export async function* reviseDraft(
@@ -94,6 +99,8 @@ export async function* reviseDraft(
     }
   }
   await logLlmStreamUsage("lib:editor.reviseDraft", CLAUDE_MODEL, stream);
+  const final = await stream.finalMessage();
+  if (final?.stop_reason === "max_tokens") yield TOO_LONG_NOTE;
 }
 
 // ── Edit Feedback Loop ──────────────────────────────────────────────────────
