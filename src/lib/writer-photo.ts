@@ -20,3 +20,10 @@ export function resolveWriterPhoto(name: string): string | undefined {
   const base = url.replace(/^\/writers\//, "").replace(/\.(jpe?g|png)$/i, "");
   return base === writerPhotoSlug(name) ? url : undefined;
 }
+
+// Portrait for a homepage / marketing voice sample. Goes through the same registry as every
+// other surface, so a taken-down writer gets undefined (the no-photo object icon) instead of a
+// hard-coded /writers/<slug>.jpg address that no longer exists.
+export function voiceSamplePhotoUrl(sample: { writer: string }): string | undefined {
+  return resolveWriterPhoto(sample.writer);
+}

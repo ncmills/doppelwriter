@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { HERO_VOICE_SAMPLES, VOICE_SAMPLE_BRIEF } from "@/lib/voice-samples";
+import { voiceSamplePhotoUrl } from "@/lib/writer-photo";
+import WriterObjectIcon from "./WriterObjectIcon";
 
 type Props = {
   // "auto" plays a single 18s loop on mount. "scrub" maps progress to scroll.
@@ -152,7 +154,7 @@ function HomepageCinematic({ mode = "auto" }: Props) {
           // Reveal text via clip-path (left-to-right wipe) for an aliased "type" feel.
           const clipRight = (1 - proseProgress) * 100;
 
-          const photoUrl = `/writers/${s.photoSlug}.jpg`;
+          const photoUrl = voiceSamplePhotoUrl(s);
 
           return (
             <article
@@ -165,14 +167,20 @@ function HomepageCinematic({ mode = "auto" }: Props) {
                 className="cinematic-portrait relative bg-[var(--color-surface-raised)] aspect-[4/5] overflow-hidden border-b border-[var(--color-border)]"
                 style={{ opacity: portraitOpacity }}
               >
-                <Image
-                  src={photoUrl}
-                  alt={`Portrait of ${s.writer}`}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
-                  className="object-cover duotone"
-                  priority={i === 0}
-                />
+                {photoUrl ? (
+                  <Image
+                    src={photoUrl}
+                    alt={`Portrait of ${s.writer}`}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
+                    className="object-cover duotone"
+                    priority={i === 0}
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-[var(--color-fg-muted)]">
+                    <WriterObjectIcon name={s.writer} size={96} />
+                  </div>
+                )}
                 <span className="absolute top-3 left-3 text-[9px] uppercase tracking-[0.25em] text-[var(--color-surface)] bg-[var(--color-fg)]/80 px-2 py-1 z-10">
                   {s.cadenceLabel}
                 </span>

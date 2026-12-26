@@ -1,18 +1,4 @@
 {
-  "ben-thompson": {
-    "file": "/writers/ben-thompson.jpg",
-    "source": "cached-lowres",
-    "subject": "Ben Thompson",
-    "width": 200,
-    "height": 200
-  },
-  "david-ogilvy": {
-    "file": "/writers/david-ogilvy.jpg",
-    "source": "cached-lowres",
-    "subject": "David Ogilvy",
-    "width": 200,
-    "height": 252
-  },
   "ernest-hemingway": {
     "file": "/writers/ernest-hemingway.jpg",
     "source": "https://upload.wikimedia.org/wikipedia/commons/2/28/ErnestHemingway.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
@@ -40,13 +26,6 @@
     "subject": "Hunter S. Thompson",
     "width": 800,
     "height": 1046
-  },
-  "paul-graham": {
-    "file": "/writers/paul-graham.jpg",
-    "source": "cached-lowres",
-    "subject": "Paul Graham",
-    "width": 200,
-    "height": 267
   },
   "toni-morrison": {
     "file": "/writers/toni-morrison.jpg",
@@ -110,13 +89,6 @@
     "subject": "Colleen Hoover",
     "width": 289,
     "height": 287
-  },
-  "mary-oliver": {
-    "file": "/writers/mary-oliver.jpg",
-    "source": "https://upload.wikimedia.org/wikipedia/en/4/4d/Mary_Oliver.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "subject": "Mary Oliver",
-    "width": 249,
-    "height": 400
   },
   "haruki-murakami": {
     "file": "/writers/haruki-murakami.jpg",
@@ -278,13 +250,6 @@
     "subject": "Dax Shepard",
     "width": 359,
     "height": 492
-  },
-  "shane-parrish": {
-    "file": "/writers/shane-parrish.jpg",
-    "source": "https://upload.wikimedia.org/wikipedia/en/0/0d/Shane_Parrish.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "subject": "Shane Parrish",
-    "width": 304,
-    "height": 318
   },
   "kara-swisher": {
     "file": "/writers/kara-swisher.jpg",
@@ -468,13 +433,6 @@
     "width": 328,
     "height": 448
   },
-  "richard-feynman": {
-    "file": "/writers/richard-feynman.jpg",
-    "source": "https://upload.wikimedia.org/wikipedia/en/4/42/Richard_Feynman_Nobel.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "subject": "Richard Feynman",
-    "width": 713,
-    "height": 1008
-  },
   "oliver-sacks": {
     "file": "/writers/oliver-sacks.jpg",
     "source": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Dr._Oliver_Sacks%2C_Physician%2C_Author.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
@@ -614,13 +572,6 @@
     "subject": "Judy Blume",
     "width": 799,
     "height": 893
-  },
-  "lemony-snicket": {
-    "file": "/writers/lemony-snicket.png",
-    "source": "https://upload.wikimedia.org/wikipedia/en/1/1a/Patrick_Warburton_as_Lemony_Snicket.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "subject": "Lemony Snicket",
-    "width": 201,
-    "height": 275
   },
   "philip-pullman": {
     "file": "/writers/philip-pullman.png",
@@ -824,13 +775,6 @@
     "subject": "Jordan Peterson",
     "width": 800,
     "height": 1067
-  },
-  "alan-watts": {
-    "file": "/writers/alan-watts.png",
-    "source": "https://upload.wikimedia.org/wikipedia/en/9/97/Alan_Watts.png?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail_unscaled",
-    "subject": "Alan Watts",
-    "width": 312,
-    "height": 312
   },
   "simone-de-beauvoir": {
     "file": "/writers/simone-de-beauvoir.jpg",

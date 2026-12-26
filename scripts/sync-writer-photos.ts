@@ -25,6 +25,7 @@
 import { readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from "fs";
 import { join } from "path";
 import sharp from "sharp";
+import { isDeniedWriterPhoto } from "./writer-photo-deny";
 
 const ROOT = join(__dirname, "..");
 const WRITER_DATA_PATH = join(ROOT, "src", "lib", "writer-data.ts");
@@ -260,6 +261,8 @@ async function main() {
   const failures: string[] = [];
 
   for (const name of curated) {
+    // Taken down 2026-12-25 (no licence): never look up or download, so no file comes back.
+    if (isDeniedWriterPhoto(name)) continue;
     const result = await ensureLocal(name, existing);
     if (result) {
       photos[name] = result.localPath;

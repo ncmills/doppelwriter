@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { VOICE_SAMPLES } from "@/lib/voice-samples";
+import { voiceSamplePhotoUrl } from "@/lib/writer-photo";
+import WriterObjectIcon from "./WriterObjectIcon";
 
 // 30-second 5-segment marketing film.
 // Segments (ms):
@@ -230,13 +232,19 @@ function RevealSegment({ ms }: { ms: number }) {
             }}
           >
             <div className="relative aspect-[4/5] bg-[var(--color-surface-raised)] border border-[var(--color-border)] overflow-hidden">
-              <Image
-                src={`/writers/${s.photoSlug}.jpg`}
-                alt={s.writer}
-                fill
-                sizes="20vw"
-                className="object-cover duotone"
-              />
+              {voiceSamplePhotoUrl(s) ? (
+                <Image
+                  src={voiceSamplePhotoUrl(s)!}
+                  alt={s.writer}
+                  fill
+                  sizes="20vw"
+                  className="object-cover duotone"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center text-[var(--color-fg-muted)]">
+                  <WriterObjectIcon name={s.writer} size={40} />
+                </div>
+              )}
             </div>
             <p className="font-[family-name:var(--font-display)] text-[10px] mt-1 text-[var(--color-fg)] truncate">
               {s.writer}
@@ -286,13 +294,19 @@ function AnchorSegment({ ms }: { ms: number }) {
               }}
             >
               <div className="relative aspect-[4/5] bg-[var(--color-surface-raised)] border border-[var(--color-border)] overflow-hidden">
-                <Image
-                  src={`/writers/${s.photoSlug}.jpg`}
-                  alt=""
-                  fill
-                  sizes="20vw"
-                  className="object-cover duotone"
-                />
+                {voiceSamplePhotoUrl(s) ? (
+                  <Image
+                    src={voiceSamplePhotoUrl(s)!}
+                    alt=""
+                    fill
+                    sizes="20vw"
+                    className="object-cover duotone"
+                  />
+                ) : (
+                  <div className="absolute inset-0 flex items-center justify-center text-[var(--color-fg-muted)]">
+                    <WriterObjectIcon name={s.writer} size={40} />
+                  </div>
+                )}
               </div>
             </div>
           );
