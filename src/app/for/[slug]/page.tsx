@@ -249,26 +249,6 @@ export default async function NichePage({
           </div>
         </section>
 
-        {/* Testimonial Placeholder */}
-        <section className="py-16 md:py-20 px-6">
-          <div className="max-w-3xl mx-auto text-center">
-            <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-8 md:p-12">
-              <svg
-                className="w-10 h-10 text-[var(--color-fg-muted)] mx-auto mb-6"
-                fill="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983z" />
-              </svg>
-              <p className="text-[var(--color-fg-muted)] text-lg md:text-xl leading-relaxed">
-                {niche.testimonialPlaceholder.replace(/^"|"$/g, "")}
-              </p>
-              <p className="text-[var(--color-fg-muted)] text-sm mt-6">
-                {isSensitive ? "A DoppelWriter user" : "Early DoppelWriter user"}
-              </p>
-            </div>
-          </div>
-        </section>
 
         {/* FAQ */}
         <section className="py-16 md:py-20 px-6 bg-[var(--color-surface-raised)]">

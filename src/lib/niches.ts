@@ -107,7 +107,7 @@ export const NICHES: Niche[] = [
       },
       {
         q: "How accurate is the voice matching?",
-        a: "DoppelWriter analyzes sentence rhythm, word choice, punctuation habits, paragraph structure, and pacing. Most ghostwriters report first drafts that need only minor adjustments — not full rewrites.",
+        a: "DoppelWriter analyzes sentence rhythm, word choice, punctuation habits, paragraph structure, and pacing.",
       },
       {
         q: "Is my clients' writing data secure?",
