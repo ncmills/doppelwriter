@@ -2,13 +2,22 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 // Every database call is recorded and answered from a canned table. No live
 // database is touched: the test checks which SQL the sync would run.
-const { queries } = vi.hoisted(() => ({ queries: [] as string[] }));
+const { queries, calls, state } = vi.hoisted(() => ({
+  queries: [] as string[],
+  calls: [] as { q: string; values: unknown[] }[],
+  state: { emailPurgeError: null as Error | null, messages: [{ id: "m1" }] as { id: string }[] },
+}));
 
 vi.mock("./db", () => ({
   sql: () => {
-    return (strings: TemplateStringsArray) => {
+    return (strings: TemplateStringsArray, ...values: unknown[]) => {
       const q = strings.join("?");
       queries.push(q);
+      calls.push({ q, values });
+      // Only the purge after a failed rebuild, not the age-limited cleanup at the start of a run.
+      if (/^\s*DELETE FROM writing_samples.*source_type = 'email'\s*$/.test(q) && state.emailPurgeError) {
+        return Promise.reject(state.emailPurgeError);
+      }
       if (/SELECT google_access_token, google_refresh_token/.test(q)) {
         return Promise.resolve([{ google_access_token: "a", google_refresh_token: "r", google_token_expiry: null }]);
       }
@@ -42,7 +51,7 @@ vi.mock("googleapis/build/src/apis/gmail", () => {
     gmail: () => ({
       users: {
         messages: {
-          list: async () => ({ data: { messages: [{ id: "m1" }] } }),
+          list: async () => ({ data: { messages: state.messages } }),
           get: async () => ({
             data: {
               payload: {
@@ -64,11 +73,17 @@ vi.mock("googleapis/build/src/apis/gmail", () => {
 import { syncGmail } from "./gmail-sync";
 import { generateProfile } from "./style-analyzer";
 
-const deletes = () => queries.filter((q) => /^\s*DELETE FROM writing_samples/.test(q));
+const deleteCalls = () => calls.filter((c) => /^\s*DELETE FROM writing_samples/.test(c.q));
+// The cleanup of rows left by an earlier run has an age limit; the end-of-run purges do not.
+const staleCleanups = () => deleteCalls().filter((c) => c.q.includes("created_at <"));
+const deletes = () => deleteCalls().filter((c) => !c.q.includes("created_at <")).map((c) => c.q);
 
 describe("syncGmail: imported sent-mail text is not kept after the run", () => {
   beforeEach(() => {
     queries.length = 0;
+    calls.length = 0;
+    state.emailPurgeError = null;
+    state.messages = [{ id: "m1" }];
     vi.mocked(generateProfile).mockReset();
     vi.mocked(generateProfile).mockResolvedValue(undefined);
   });
@@ -92,5 +107,51 @@ describe("syncGmail: imported sent-mail text is not kept after the run", () => {
     const d = deletes();
     expect(d.length).toBe(1);
     expect(d[0]).toMatch(/WHERE user_id = \?\s*$/);
+  });
+
+  it("the failed-rebuild purge is bound to this user's email rows only", async () => {
+    vi.mocked(generateProfile).mockRejectedValueOnce(new Error("529"));
+
+    await expect(syncGmail("u1")).rejects.toThrow("529");
+
+    const purge = deleteCalls().filter((c) => !c.q.includes("created_at <"));
+    expect(purge).toHaveLength(1);
+    expect(purge[0].q).toMatch(/WHERE user_id = \? AND source_type = 'email'\s*$/);
+    expect(purge[0].values).toEqual(["u1"]);
+  });
+
+  it("a purge that also fails does not replace the rebuild error, and logs no text or address", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(generateProfile).mockRejectedValueOnce(new Error("529 original"));
+    state.emailPurgeError = new Error("lost row for someone@example.com: Dear Sam, private text");
+
+    await expect(syncGmail("u1")).rejects.toThrow("529 original");
+
+    expect(log).toHaveBeenCalledTimes(1);
+    const logged = JSON.stringify(log.mock.calls);
+    expect(logged).toContain("purge");
+    expect(logged).not.toMatch(/example\.com|Dear Sam|private text|u1/);
+    log.mockRestore();
+  });
+
+  it("rows stranded by an earlier run are deleted even when no new mail arrives", async () => {
+    state.messages = [];
+
+    await expect(syncGmail("u1")).resolves.toEqual({ synced: 0, skipped: 0 });
+
+    const stale = staleCleanups();
+    expect(stale).toHaveLength(1);
+    expect(stale[0].q).toMatch(/WHERE user_id = \? AND source_type = 'email'/);
+    // Older than any live run (the route stops at 120s), so a concurrent run's rows are left alone.
+    expect(stale[0].q).toContain("created_at < NOW() - INTERVAL '3 minutes'");
+    expect(stale[0].values).toEqual(["u1"]);
+    expect(deleteCalls()).toHaveLength(1);
+  });
+
+  it("stranded rows are deleted before anything that can fail, including the token refresh", async () => {
+    await syncGmail("u1");
+
+    const cleanup = queries.findIndex((q) => q.includes("created_at <"));
+    expect(cleanup).toBe(0);
   });
 });

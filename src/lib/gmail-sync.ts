@@ -10,6 +10,9 @@ export async function syncGmail(userId: string): Promise<{ synced: number; skipp
   const oauth2Client = new auth.OAuth2(CLIENT_ID, CLIENT_SECRET, REDIRECT_URI);
   const db = sql();
 
+  // First, before anything that can fail: delete email rows left behind by an earlier run.
+  await purgeStrandedEmailRows(userId);
+
   // Get user's Google tokens
   const [user] = await db`
     SELECT google_access_token, google_refresh_token, google_token_expiry FROM users WHERE id = ${userId}
@@ -143,16 +146,36 @@ export async function syncGmail(userId: string): Promise<{ synced: number; skipp
       rebuilt = true;
     } finally {
       // Purge raw samples — only the refined profile persists. If the rebuild threw, purge the
-      // imported email rows anyway: the next run dedupes these messages, so they would stay forever.
+      // imported email rows anyway: the privacy page says they are not kept.
       if (rebuilt) {
         await db`DELETE FROM writing_samples WHERE user_id = ${userId}`;
       } else {
-        await db`DELETE FROM writing_samples WHERE user_id = ${userId} AND source_type = 'email'`;
+        // A purge failure must not replace the rebuild error, which `finally` rethrows. Log only
+        // the error's class and code: a database message can carry row text or an address.
+        try {
+          await db`DELETE FROM writing_samples WHERE user_id = ${userId} AND source_type = 'email'`;
+        } catch (purgeErr) {
+          const { name, code } = (purgeErr ?? {}) as { name?: string; code?: string };
+          console.error("gmail-sync: email purge after a failed rebuild also failed", { name, code });
+        }
       }
     }
   }
 
   return { synced, skipped };
+}
+
+/**
+ * Email rows outlive a run when its purge never happened (an error, a timeout, a purge that
+ * failed). Later runs dedupe those messages, so nothing else removes them. The age limit is
+ * past the route's 120s maxDuration, so a run happening at the same time keeps its rows.
+ */
+async function purgeStrandedEmailRows(userId: string): Promise<void> {
+  const db = sql();
+  await db`
+    DELETE FROM writing_samples
+    WHERE user_id = ${userId} AND source_type = 'email' AND created_at < NOW() - INTERVAL '3 minutes'
+  `;
 }
 
 function extractBody(payload: unknown): string {
