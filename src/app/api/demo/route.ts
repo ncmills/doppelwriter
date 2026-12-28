@@ -15,6 +15,10 @@ const client = new Anthropic();
 const DEFAULT_BRIEF =
   "Write a paragraph about why the best ideas come when you're not trying";
 const MAX_BRIEF_CHARS = 500;
+// DW-02: the demo stops at max_tokens. Say so plainly instead of stopping
+// mid-sentence with no notice.
+const DEMO_PREVIEW_NOTE =
+  "\n\nPreview: this is the first part. Create an account to write the full piece.";
 
 export const maxDuration = 60;
 
@@ -124,6 +128,9 @@ export async function POST(request: NextRequest) {
         const msg = await response.finalMessage();
         logLlmUsage("/api/demo", CLAUDE_MODEL, msg?.usage);
         warnIfTruncated("/api/demo", msg);
+        if (msg?.stop_reason === "max_tokens") {
+          controller.enqueue(encoder.encode(DEMO_PREVIEW_NOTE));
+        }
         await recordSpend(costUsd(CLAUDE_MODEL, msg?.usage));
         controller.close();
       } catch (err) {
