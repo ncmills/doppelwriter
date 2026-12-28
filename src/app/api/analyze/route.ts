@@ -21,7 +21,6 @@ const TEST_STUB_ANALYSIS = {
   structure: { avgParagraphLength: "stub", usesFragments: false, listHeavy: false, preferredTransitions: ["stub"] },
   personality: { description: "STUB ANALYSIS: test-flagged request, Anthropic was not called.", strengths: ["stub"], quirks: ["stub"] },
   similarTo: ["STUB (test-flagged request)"],
-  shareUrl: "/analyze/test-stub",
 };
 
 export async function POST(request: NextRequest) {
@@ -156,15 +155,16 @@ ${text}`,
 
     const analysis = JSON.parse(jsonText);
 
-    // Save result to DB for sharing
+    // DW-01 fix 2: the result is saved PRIVATELY. The pasted text is not kept,
+    // and no link or result address goes back to the caller. Nothing can be
+    // made public yet, so there is no publish route.
     const slug = crypto.randomUUID().slice(0, 8);
-    const inputPreview = text.slice(0, 100);
 
     try {
       const db = sql();
       await db`
         INSERT INTO analyzer_results (slug, input_preview, result)
-        VALUES (${slug}, ${inputPreview}, ${JSON.stringify(analysis)})
+        VALUES (${slug}, ${""}, ${JSON.stringify(analysis)})
       `;
     } catch (dbErr) {
       console.error("Failed to save analyzer result:", dbErr);
@@ -173,7 +173,7 @@ ${text}`,
 
     trackServerEvent("voice_analyze", { textLength: text?.length });
 
-    return new Response(JSON.stringify({ ...analysis, shareUrl: `/analyze/${slug}` }), {
+    return new Response(JSON.stringify(analysis), {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });

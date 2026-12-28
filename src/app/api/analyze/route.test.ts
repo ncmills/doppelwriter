@@ -61,7 +61,7 @@ describe("analyze test gate", () => {
     const body = await res.json();
     expect(body.stub).toBe(true);
     expect(body.tone?.primary).toBeTruthy();
-    expect(typeof body.shareUrl).toBe("string");
+    expect(body.shareUrl).toBeUndefined();
     expect(create).not.toHaveBeenCalled();
     expect(dbCalls).not.toHaveBeenCalled();
     expect(allowAnon).not.toHaveBeenCalled();

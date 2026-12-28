@@ -84,7 +84,7 @@ describe.each(["abcd1234", "efgh5678"])("signed out, result %s", (slug) => {
 
   it("the share picture is the default card", async () => {
     const og = await import("./[slug]/opengraph-image");
-    await og.default({ params: Promise.resolve({ slug }) });
+    await og.default();
     expect(captured).toHaveLength(1);
     const text = textOf(captured[0]);
     expect(text).not.toContain(PASTED.slice(0, 20));
