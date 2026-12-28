@@ -130,16 +130,26 @@ export async function syncGmail(userId: string): Promise<{ synced: number; skipp
   // If new emails were synced, re-analyze the profile then purge raw data.
   // The raw email text is only kept long enough to extract voice patterns.
   if (synced > 0) {
-    const profiles = await db`
-      SELECT id FROM style_profiles WHERE user_id = ${userId} AND is_curated = FALSE
-    `;
-    for (const profile of profiles) {
-      // Re-generate profile with new samples included
-      const { generateProfile } = await import("./style-analyzer");
-      await generateProfile(profile.id);
+    let rebuilt = false;
+    try {
+      const profiles = await db`
+        SELECT id FROM style_profiles WHERE user_id = ${userId} AND is_curated = FALSE
+      `;
+      for (const profile of profiles) {
+        // Re-generate profile with new samples included
+        const { generateProfile } = await import("./style-analyzer");
+        await generateProfile(profile.id);
+      }
+      rebuilt = true;
+    } finally {
+      // Purge raw samples — only the refined profile persists. If the rebuild threw, purge the
+      // imported email rows anyway: the next run dedupes these messages, so they would stay forever.
+      if (rebuilt) {
+        await db`DELETE FROM writing_samples WHERE user_id = ${userId}`;
+      } else {
+        await db`DELETE FROM writing_samples WHERE user_id = ${userId} AND source_type = 'email'`;
+      }
     }
-    // Purge all raw samples — only the refined profile persists
-    await db`DELETE FROM writing_samples WHERE user_id = ${userId}`;
   }
 
   return { synced, skipped };
