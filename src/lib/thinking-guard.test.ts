@@ -12,8 +12,9 @@ function walk(dir: string): string[] {
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 }
-const files = walk(join(__dirname, "..")).filter((p) => /\.tsx?$/.test(p) && !/\.test\.tsx?$/.test(p));
-const calls = (s: string) => (s.match(/messages\.(create|stream)\(/g) ?? []).length;
+const files = walk(join(__dirname, "..")).filter((p) => /\.tsx?$/.test(p) && !/\.test\.tsx?$/.test(p) && !p.endsWith("lib/ai-spend.ts"));
+// ai-spend.ts only passes on what its callers built, so the callers are what is counted.
+const calls = (s: string) => (s.match(/(messages\.(create|stream)|\bmetered(Create|Text))\(/g) ?? []).length;
 
 describe("every model call turns thinking off", () => {
   it("finds the call sites (positive control)", () => {

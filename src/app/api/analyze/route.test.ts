@@ -19,7 +19,9 @@ vi.mock("@/lib/anon-rate-limit", () => ({
 vi.mock("@/lib/db", () => ({
   sql: () => {
     dbCalls();
-    return async () => [];
+    // The daily AI limit reserves in the database first: the fake says there is room.
+    return async (strings: TemplateStringsArray) =>
+      strings.join("?").includes("INSERT INTO ai_spend_daily") ? [{ day: "2026-12-28" }] : [];
   },
 }));
 vi.mock("@/lib/track", () => ({ trackServerEvent: vi.fn() }));

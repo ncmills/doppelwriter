@@ -5,6 +5,7 @@ import { sql } from "./db";
 import { CLAUDE_MODEL } from "./models";
 import { logLlmUsage, logLlmStreamUsage } from "./llm-usage-log";
 import { getVoiceSystemPrompt } from "./voice-prompt";
+import { meteredCreate, meteredText } from "./ai-spend";
 
 const client = new Anthropic();
 
@@ -51,7 +52,7 @@ ${cleanDraft}`;
 
   const userMessage = baseInstruction;
 
-  const stream = client.messages.stream({
+  const stream = yield* meteredText(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 8192,
@@ -60,12 +61,6 @@ ${cleanDraft}`;
     ],
     messages: [{ role: "user", content: userMessage }],
   });
-
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield event.delta.text;
-    }
-  }
   await logLlmStreamUsage("lib:editor.editDraft", CLAUDE_MODEL, stream);
   const final = await stream.finalMessage();
   if (final?.stop_reason === "max_tokens") yield TOO_LONG_NOTE;
@@ -79,7 +74,7 @@ export async function* reviseDraft(
 ): AsyncGenerator<string> {
   const systemPrompt = await getVoiceSystemPrompt(profileId, "transform");
 
-  const stream = client.messages.stream({
+  const stream = yield* meteredText(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 8192,
@@ -92,12 +87,6 @@ export async function* reviseDraft(
       { role: "user", content: `Revise based on this feedback: ${feedback}\n\nReturn ONLY the complete revised text. No commentary. Continue writing in the author's voice.` },
     ],
   });
-
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield event.delta.text;
-    }
-  }
   await logLlmStreamUsage("lib:editor.reviseDraft", CLAUDE_MODEL, stream);
   const final = await stream.finalMessage();
   if (final?.stop_reason === "max_tokens") yield TOO_LONG_NOTE;
@@ -127,7 +116,7 @@ export async function recordCorrection(
 
   let lesson = "";
   try {
-    const analysis = await client.messages.create({
+    const analysis = await meteredCreate(client, {
       model: CLAUDE_MODEL,
       ...NO_THINKING_SONNET,
       max_tokens: 300,

@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/usage";
 import { CLAUDE_MODEL, getAnthropicClient } from "@/lib/models";
 import { logLlmUsage } from "@/lib/llm-usage-log";
+import { meteredCreate, refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 30;
 
@@ -29,7 +30,9 @@ export async function POST(request: NextRequest) {
 
   // Use Claude to verify the person and assess whether there's enough
   // public content to build a high-quality DoppelWriter
-  const response = await getAnthropicClient().messages.create({
+  let response;
+  try {
+    response = await meteredCreate(getAnthropicClient(), {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 1024,
@@ -62,7 +65,12 @@ Rules:
 - Fictional characters from books/movies/TV ARE valid if they have distinctive speech patterns in substantial source material`,
       },
     ],
-  });
+    });
+  } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
+    throw err;
+  }
   logLlmUsage("/api/writers/verify", CLAUDE_MODEL, response.usage);
 
   warnIfTruncated("/api/writers/verify", response);

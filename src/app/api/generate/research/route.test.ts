@@ -17,6 +17,8 @@ vi.mock("@/lib/usage", () => ({
   claimUsage: async () => slot,
   verifyProfileAccess: async () => true,
 }));
+// /api/generate looks for room under the daily AI limit first: nothing spent yet.
+vi.mock("@/lib/db", () => ({ sql: () => async () => [] }));
 vi.mock("@/lib/track", () => ({ trackServerEvent: vi.fn() }));
 vi.mock("@/lib/generator", () => ({
   research: (...a: unknown[]) => research(...a),

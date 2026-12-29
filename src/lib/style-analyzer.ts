@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { sql } from "./db";
 import { CLAUDE_MODEL, getAnthropicClient } from "./models";
 import { logLlmUsage } from "./llm-usage-log";
+import { meteredCreate } from "./ai-spend";
 
 const client = getAnthropicClient();
 
@@ -107,7 +108,7 @@ export async function analyzeAndCategorize(userId: string): Promise<{
       excerpt: (s.content as string).slice(0, 1500),
     }));
 
-    const response = await callWithRetry(() => client.messages.create({
+    const response = await callWithRetry(() => meteredCreate(client, {
       model: CLAUDE_MODEL,
       ...NO_THINKING_SONNET,
       max_tokens: 4096,
@@ -218,7 +219,7 @@ export async function generateProfile(profileId: number): Promise<void> {
     .join("\n\n");
 
   // Step 1: Extract multi-layer profile
-  const profileResponse = await callWithRetry(() => client.messages.create({
+  const profileResponse = await callWithRetry(() => meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 4096,
@@ -278,7 +279,7 @@ Respond with JSON only:
   await new Promise((r) => setTimeout(r, 5000));
 
   // Step 2: Select best exemplar passages
-  const exemplarResponse = await callWithRetry(() => client.messages.create({
+  const exemplarResponse = await callWithRetry(() => meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 2048,

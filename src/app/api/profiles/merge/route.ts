@@ -5,6 +5,7 @@ import { sql } from "@/lib/db";
 import { checkRateLimit } from "@/lib/usage";
 import { CLAUDE_MODEL, getAnthropicClient } from "@/lib/models";
 import { logLlmUsage } from "@/lib/llm-usage-log";
+import { meteredCreate, refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 60;
 
@@ -54,7 +55,9 @@ export async function POST(request: NextRequest) {
     return `--- Voice ${i + 1}: "${p.writer_name || p.name}" (${weight}% influence) ---\n${p.system_prompt || JSON.stringify(p.profile_json)}`;
   }).join("\n\n");
 
-  const response = await getAnthropicClient().messages.create({
+  let response;
+  try {
+    response = await meteredCreate(getAnthropicClient(), {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 3000,
@@ -79,7 +82,12 @@ The merged voice should feel NATURAL — like a real person who was influenced b
 Return ONLY the system prompt text. No commentary or preamble.`,
       },
     ],
-  });
+    });
+  } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
+    throw err;
+  }
   logLlmUsage("/api/profiles/merge", CLAUDE_MODEL, response.usage);
 
   warnIfTruncated("/api/profiles/merge", response);

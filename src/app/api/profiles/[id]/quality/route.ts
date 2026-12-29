@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { checkRateLimit } from "@/lib/usage";
 import { assessProfileQuality } from "@/lib/profile-quality";
 import { sql } from "@/lib/db";
+import { refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 30;
 
@@ -33,6 +34,8 @@ export async function GET(
     const quality = await assessProfileQuality(profileId);
     return NextResponse.json(quality);
   } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
     console.error("Quality assessment failed:", err);
     return NextResponse.json({ error: "Assessment failed" }, { status: 500 });
   }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfile, updateProfile, generateProfile } from "@/lib/style-analyzer";
 import { auth } from "@/lib/auth";
 import { sql } from "@/lib/db";
+import { refusalResponse } from "@/lib/ai-spend";
 
 export async function GET(
   _request: NextRequest,
@@ -47,7 +48,13 @@ export async function PUT(
   await updateProfile(Number(id), body);
 
   if (body.regenerate) {
-    await generateProfile(Number(id));
+    try {
+      await generateProfile(Number(id));
+    } catch (err) {
+      const refused = refusalResponse(err);
+      if (refused) return refused;
+      throw err;
+    }
   }
 
   const profile = await getProfile(Number(id));

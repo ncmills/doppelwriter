@@ -3,6 +3,7 @@ import { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
 import { reviseDraft } from "@/lib/editor";
 import { checkUsage, checkRateLimit, claimUsage, verifyProfileAccess } from "@/lib/usage";
+import { AiRefusal, assertAiRoom, refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 300;
 
@@ -52,6 +53,14 @@ export async function POST(request: NextRequest) {
     return new Response(JSON.stringify({ error: "Profile not found" }), { status: 403 });
   }
 
+  try {
+    await assertAiRoom();
+  } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
+    throw err;
+  }
+
   const slot = await claimUsage(session.user.id, "revise", usage);
   if (!slot.ok) {
     return new Response(JSON.stringify(monthlyCapBody(slot.used, usage.limit)), { status: 429 });
@@ -79,7 +88,8 @@ export async function POST(request: NextRequest) {
       } catch (err) {
         await slot.release().catch(() => {});
         console.error("Revision stream error:", err);
-        controller.enqueue(encoder.encode(`\n\n[ERROR: An error occurred. Please try again.]`));
+        const why = err instanceof AiRefusal ? err.message : "An error occurred. Please try again.";
+        controller.enqueue(encoder.encode(`\n\n[ERROR: ${why}]`));
         controller.close();
       }
     },

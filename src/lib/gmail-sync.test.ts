@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const { queries, calls, state } = vi.hoisted(() => ({
   queries: [] as string[],
   calls: [] as { q: string; values: unknown[] }[],
-  state: { emailPurgeError: null as Error | null, messages: [{ id: "m1" }] as { id: string }[] },
+  state: { emailPurgeError: null as Error | null, messages: [{ id: "m1" }] as { id: string }[], spentUsd: "0" },
 }));
 
 vi.mock("./db", () => ({
@@ -21,6 +21,8 @@ vi.mock("./db", () => ({
       if (/SELECT google_access_token, google_refresh_token/.test(q)) {
         return Promise.resolve([{ google_access_token: "a", google_refresh_token: "r", google_token_expiry: null }]);
       }
+      // Today's AI spend, read before anything is imported.
+      if (/SELECT usd FROM ai_spend_daily/.test(q)) return Promise.resolve([{ usd: state.spentUsd }]);
       if (/SELECT last_gmail_sync/.test(q)) return Promise.resolve([{ last_gmail_sync: null }]);
       if (/SELECT source_path FROM writing_samples/.test(q)) return Promise.resolve([]);
       if (/SELECT id FROM style_profiles/.test(q)) return Promise.resolve([{ id: 7 }]);
@@ -83,6 +85,7 @@ describe("syncGmail: imported sent-mail text is not kept after the run", () => {
     queries.length = 0;
     calls.length = 0;
     state.emailPurgeError = null;
+    state.spentUsd = "0";
     state.messages = [{ id: "m1" }];
     vi.mocked(generateProfile).mockReset();
     vi.mocked(generateProfile).mockResolvedValue(undefined);
@@ -153,5 +156,15 @@ describe("syncGmail: imported sent-mail text is not kept after the run", () => {
 
     const cleanup = queries.findIndex((q) => q.includes("created_at <"));
     expect(cleanup).toBe(0);
+  });
+
+  it("at the daily AI limit nothing is imported and the sync date does not move", async () => {
+    state.spentUsd = "5.000000";
+
+    await expect(syncGmail("u1")).rejects.toThrow("today's AI limit");
+
+    expect(queries.some((q) => q.includes("SET last_gmail_sync"))).toBe(false);
+    expect(generateProfile).not.toHaveBeenCalled();
+    expect(staleCleanups()).toHaveLength(1); // leftover mail text is still deleted
   });
 });

@@ -2,6 +2,7 @@ import { firstTextBlock, warnIfTruncated, NO_THINKING_SONNET } from "@/lib/model
 import { sql } from "./db";
 import { CLAUDE_MODEL, getAnthropicClient } from "./models";
 import { logLlmUsage } from "./llm-usage-log";
+import { meteredCreate } from "./ai-spend";
 
 const client = getAnthropicClient();
 
@@ -49,7 +50,7 @@ export async function assessProfileQuality(profileId: number): Promise<ProfileQu
     : [];
 
   // Ask Claude to evaluate the profile quality
-  const response = await client.messages.create({
+  const response = await meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 2048,

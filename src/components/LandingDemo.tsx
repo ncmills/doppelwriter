@@ -53,6 +53,14 @@ export default function LandingDemo() {
         return;
       }
 
+      if (!res.ok) {
+        // A refusal is JSON {error} in plain words, never draft text.
+        const data = await res.json().catch(() => null);
+        setError(data?.error || "Something went wrong. Try again.");
+        setLoading(false);
+        return;
+      }
+
       const reader = res.body?.getReader();
       const decoder = new TextDecoder();
       let full = "";

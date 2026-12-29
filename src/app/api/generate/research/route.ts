@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { research } from "@/lib/generator";
 import { checkUsage, checkRateLimit, claimUsage } from "@/lib/usage";
+import { refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 60;
 
@@ -41,6 +42,8 @@ export async function POST(request: NextRequest) {
     result = await research(query);
   } catch (err) {
     await slot.release().catch(() => {});
+    const refused = refusalResponse(err);
+    if (refused) return refused;
     throw err;
   }
   await slot.commit();

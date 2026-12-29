@@ -4,6 +4,7 @@ import { allowAnon, RateLimitUnavailable } from "@/lib/anon-rate-limit";
 import { CLAUDE_MODEL_LIGHT, getAnthropicClient } from "@/lib/models";
 import { logLlmUsage } from "@/lib/llm-usage-log";
 import { trackServerEvent } from "@/lib/track";
+import { meteredCreate, refusalResponse } from "@/lib/ai-spend";
 
 
 export const maxDuration = 60;
@@ -67,7 +68,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const response = await getAnthropicClient().messages.create({
+    const response = await meteredCreate(getAnthropicClient(), {
       model: CLAUDE_MODEL_LIGHT,
       max_tokens: 1024,
       ...NO_THINKING,
@@ -85,7 +86,7 @@ Email to analyze:
 ${text}`,
         },
       ],
-    });
+    }, { visitor: true });
     logLlmUsage("/api/analyze-tone", CLAUDE_MODEL_LIGHT, response.usage);
 
     // First text block, not content[0]: the model may lead with a non-text block.
@@ -114,6 +115,8 @@ ${text}`,
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
     console.error("Analyze tone error:", err);
     return new Response(
       JSON.stringify({ error: "Failed to analyze email tone. Please try again." }),

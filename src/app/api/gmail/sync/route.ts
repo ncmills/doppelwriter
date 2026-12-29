@@ -3,6 +3,7 @@ import { heartbeat } from "@/lib/heartbeat";
 import { auth } from "@/lib/auth";
 import { syncGmail } from "@/lib/gmail-sync";
 import { withCronLog } from "@/lib/cron-log";
+import { refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 120;
 
@@ -14,6 +15,8 @@ export async function POST(request: NextRequest) {
     const result = await syncGmail(session.user.id);
     return NextResponse.json(result);
   } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
     console.error("Gmail sync error:", err);
     return NextResponse.json({ error: "Gmail sync failed" }, { status: 500 });
   }

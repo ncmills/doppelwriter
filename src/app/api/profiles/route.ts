@@ -6,6 +6,7 @@ import { sql } from "@/lib/db";
 import { trackServerEvent } from "@/lib/track";
 import { checkProfileLimit, checkRateLimit, checkUsage, claimUsage, verifyProfileOwner } from "@/lib/usage";
 import { monthlyCapBody } from "@/lib/free-cap";
+import { assertAiRoom, refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 300;
 
@@ -80,6 +81,13 @@ export async function POST(request: NextRequest) {
     if (!usage.allowed) {
       return NextResponse.json(monthlyCapBody(usage.used, usage.limit), { status: 429 });
     }
+    try {
+      await assertAiRoom();
+    } catch (err) {
+      const refused = refusalResponse(err);
+      if (refused) return refused;
+      throw err;
+    }
     const slot = await claimUsage(session.user.id, "voice_build", usage);
     if (!slot.ok) return NextResponse.json(monthlyCapBody(slot.used, usage.limit), { status: 429 });
 
@@ -110,6 +118,8 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(result);
     } catch (err) {
       await slot.release().catch(() => {});
+      const refused = refusalResponse(err);
+      if (refused) return refused;
       console.error("Profile analysis failed:", err);
       const message = err instanceof Error ? err.message : "Unknown error";
       return NextResponse.json(

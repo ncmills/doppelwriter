@@ -27,11 +27,8 @@ vi.mock("@/lib/anon-rate-limit", () => ({
   RateLimitUnavailable: class extends Error {},
 }));
 vi.mock("@/lib/ai-spend", () => ({
-  CEILING_MESSAGE: "Free demo is paused for today. Try again tomorrow.",
-  costUsd: () => 0,
-  isOverCeiling: () => false,
-  recordSpend: async () => {},
-  spentTodayUsd: async () => 0,
+  refusalResponse: () => null,
+  reserveAiSpend: async () => ({ settle: async () => {}, failed: async () => {} }),
 }));
 vi.mock("@/lib/llm-usage-log", () => ({ logLlmUsage: vi.fn() }));
 

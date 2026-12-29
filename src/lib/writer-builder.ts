@@ -8,6 +8,7 @@ import { logLlmUsage } from "./llm-usage-log";
 import { CURATED_WRITERS } from "./writer-data";
 import { buildMultiLayerPrompt } from "./style-analyzer";
 import type { ProfileSource } from "./profile-source";
+import { meteredCreate } from "./ai-spend";
 
 // Re-export for server-side consumers that imported from here before
 export { CURATED_WRITERS, CATEGORIES } from "./writer-data";
@@ -29,7 +30,7 @@ export async function buildWriterProfile(
   const { content: contentSamples, fromWeb } = await fetchRealContent(writerName);
 
   // Step 1: Extract structured multi-layer profile (same format as personal voices)
-  const profileResponse = await client.messages.create({
+  const profileResponse = await meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 4096,
@@ -134,7 +135,7 @@ async function fetchRealContent(writerName: string): Promise<{ content: string; 
 }
 
 async function synthesizeFromKnowledge(writerName: string): Promise<string> {
-  const response = await client.messages.create({
+  const response = await meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 4096,

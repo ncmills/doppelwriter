@@ -1,6 +1,7 @@
 import { gmail, auth } from "googleapis/build/src/apis/gmail";
 import { sql } from "./db";
 import { ingestText } from "./ingest";
+import { assertAiRoom } from "./ai-spend";
 
 const CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET;
@@ -21,6 +22,10 @@ export async function syncGmail(userId: string): Promise<{ synced: number; skipp
   if (!user?.google_refresh_token) {
     throw new Error("Gmail not connected. Please connect your Google account first.");
   }
+
+  // No money left for the rebuild: stop before importing. Otherwise the new mail would be
+  // purged unlearned and last_gmail_sync would move past it.
+  await assertAiRoom();
 
   oauth2Client.setCredentials({
     access_token: user.google_access_token,

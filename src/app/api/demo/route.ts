@@ -7,7 +7,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "@/lib/models";
 import { logLlmUsage } from "@/lib/llm-usage-log";
 import { warnIfTruncated } from "@/lib/model-text";
-import { CEILING_MESSAGE, costUsd, isOverCeiling, recordSpend, spentTodayUsd } from "@/lib/ai-spend";
+import { refusalResponse, reserveAiSpend, type AiHold } from "@/lib/ai-spend";
 
 const client = new Anthropic();
 
@@ -92,33 +92,31 @@ export async function POST(request: NextRequest) {
     systemPrompt = profile.system_prompt;
   }
 
-  // DAILY CEILING (ANSWERS-1218-G): stop at 2.00 USD of AI spend per UTC day.
-  // Plain line to the visitor, never an error page. Fails open only if the
-  // spend read itself errors (logged), so a DB blip does not take the demo down.
+  const params = {
+    model: CLAUDE_MODEL,
+    ...NO_THINKING_SONNET,
+    max_tokens: 300,
+    system: [
+      { type: "text" as const, text: systemPrompt as string, cache_control: { type: "ephemeral" as const } },
+    ],
+    messages: [{ role: "user" as const, content: brief }],
+  };
+
+  // DAILY LIMIT: the money is taken before the call, or there is no call.
+  let hold: AiHold;
   try {
-    if (isOverCeiling(await spentTodayUsd())) {
-      return new Response(JSON.stringify({ error: CEILING_MESSAGE }), {
-        status: 429,
-        headers: { "Content-Type": "application/json" },
-      });
-    }
-  } catch (e) {
-    console.error("[demo] spend read failed; serving", e);
+    hold = await reserveAiSpend(params, { visitor: true });
+  } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
+    throw err;
   }
 
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
       try {
-        const response = await client.messages.stream({
-          model: CLAUDE_MODEL,
-          ...NO_THINKING_SONNET,
-          max_tokens: 300,
-          system: [
-            { type: "text", text: systemPrompt, cache_control: { type: "ephemeral" } },
-          ],
-          messages: [{ role: "user", content: brief }],
-        });
+        const response = client.messages.stream(params);
 
         for await (const event of response) {
           if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
@@ -131,10 +129,11 @@ export async function POST(request: NextRequest) {
         if (msg?.stop_reason === "max_tokens") {
           controller.enqueue(encoder.encode(DEMO_PREVIEW_NOTE));
         }
-        await recordSpend(costUsd(CLAUDE_MODEL, msg?.usage));
+        await hold.settle(msg?.usage);
         controller.close();
       } catch (err) {
         console.error("Demo stream error:", err);
+        await hold.failed(err);
         controller.enqueue(encoder.encode(`\n\n[ERROR: An error occurred. Please try again.]`));
         controller.close();
       }

@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { CLAUDE_MODEL } from "./models";
 import { logLlmUsage, logLlmStreamUsage } from "./llm-usage-log";
 import { getVoiceSystemPrompt } from "./voice-prompt";
+import { meteredCreate, meteredText } from "./ai-spend";
 
 const client = new Anthropic();
 
@@ -38,7 +39,7 @@ BRIEF: ${brief}`;
     userMessage += `\n\nADDITIONAL INSTRUCTIONS: ${options.instructions}`;
   }
 
-  const stream = client.messages.stream({
+  const stream = yield* meteredText(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 8192,
@@ -47,12 +48,6 @@ BRIEF: ${brief}`;
     ],
     messages: [{ role: "user", content: userMessage }],
   });
-
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield event.delta.text;
-    }
-  }
   await logLlmStreamUsage("lib:generator.generateDraft", CLAUDE_MODEL, stream);
 }
 
@@ -66,7 +61,7 @@ async function* generateLongForm(
   const targetWords = options.wordCount || 1500;
 
   // Step 1: Generate an outline (neutral prompt — outlining is structural, not voice work)
-  const outlineResponse = await client.messages.create({
+  const outlineResponse = await meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 1024,
@@ -118,7 +113,7 @@ This next section covers: ${sections[i]}
 
 Write ~${wordsPerSection} words. Maintain the voice and flow. Write ONLY the continuation — do not repeat what came before.`;
 
-    const stream = client.messages.stream({
+    const section = meteredText(client, {
       model: CLAUDE_MODEL,
       ...NO_THINKING_SONNET,
       max_tokens: 2048,
@@ -129,13 +124,12 @@ Write ~${wordsPerSection} words. Maintain the voice and flow. Write ONLY the con
     });
 
     let sectionText = "";
-    for await (const event of stream) {
-      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-        sectionText += event.delta.text;
-        yield event.delta.text;
-      }
+    let part = await section.next();
+    for (; !part.done; part = await section.next()) {
+      sectionText += part.value;
+      yield part.value;
     }
-    await logLlmStreamUsage("lib:generator.section", CLAUDE_MODEL, stream);
+    await logLlmStreamUsage("lib:generator.section", CLAUDE_MODEL, part.value);
 
     // Only keep the tail — we use slice(-500) in prompts anyway, so no need
     // to accumulate the full text in memory for long pieces
@@ -150,7 +144,7 @@ Write ~${wordsPerSection} words. Maintain the voice and flow. Write ONLY the con
 }
 
 export async function research(query: string): Promise<string> {
-  const response = await client.messages.create({
+  const response = await meteredCreate(client, {
     model: CLAUDE_MODEL,
     ...NO_THINKING_SONNET,
     max_tokens: 4096,

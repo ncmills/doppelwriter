@@ -11,6 +11,8 @@ vi.mock("@anthropic-ai/sdk", () => ({
   },
 }));
 vi.mock("./models", () => ({ CLAUDE_MODEL: "model-under-test", getAnthropicClient: () => ({}) }));
+// The daily AI limit reserves in the database first: the fake says there is room.
+vi.mock("./db", () => ({ sql: () => async () => [{ day: "2026-12-28" }] }));
 vi.mock("./voice-prompt", () => ({ getVoiceSystemPrompt: async () => "SYSTEM" }));
 
 let spy: { mock: { calls: unknown[][] }; mockRestore: () => void; mockImplementation: (f: () => void) => unknown };

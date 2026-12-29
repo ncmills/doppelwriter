@@ -21,6 +21,7 @@ vi.mock("@/lib/llm-usage-log", () => ({ logLlmUsage: vi.fn() }));
 vi.mock("@/lib/track", () => ({ trackServerEvent: vi.fn() }));
 vi.mock("@/lib/db", () => ({
   sql: () => (strings: TemplateStringsArray, ...values: unknown[]) => {
+    if (strings.join("?").includes("ai_spend_daily")) return Promise.resolve([{ day: "2026-12-28" }]); // room under the daily AI limit
     sqlCalls.push(values);
     return Promise.resolve([]);
   },

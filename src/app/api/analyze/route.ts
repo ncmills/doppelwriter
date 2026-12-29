@@ -8,6 +8,7 @@ import { trackServerEvent } from "@/lib/track";
 import { isTestRequest } from "@/lib/test-request";
 import { allowGlobalAnalyze } from "@/lib/analyze-daily-cap";
 import { firstTextBlock, NO_THINKING, noTextFailure, warnIfTruncated } from "@/lib/model-text";
+import { meteredCreate, refusalResponse } from "@/lib/ai-spend";
 
 
 export const maxDuration = 60;
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    const response = await getAnthropicClient().messages.create({
+    const response = await meteredCreate(getAnthropicClient(), {
       model: CLAUDE_MODEL_LIGHT,
       max_tokens: 2048,
       ...NO_THINKING,
@@ -133,7 +134,7 @@ Writing sample:
 ${text}`,
         },
       ],
-    });
+    }, { visitor: true });
     logLlmUsage("/api/analyze", CLAUDE_MODEL_LIGHT, response.usage);
 
     // First text block, not content[0]: the model may lead with a non-text block.
@@ -178,6 +179,8 @@ ${text}`,
       headers: { "Content-Type": "application/json" },
     });
   } catch (err) {
+    const refused = refusalResponse(err);
+    if (refused) return refused;
     console.error("Analyze error:", err);
     return new Response(
       JSON.stringify({ error: "Failed to analyze writing. Please try again." }),

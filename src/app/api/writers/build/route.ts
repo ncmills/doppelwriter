@@ -5,6 +5,7 @@ import { CURATED_WRITERS } from "@/lib/writer-data";
 import { checkRateLimit, checkUsage, claimUsage } from "@/lib/usage";
 import { monthlyCapBody } from "@/lib/free-cap";
 import { sql } from "@/lib/db";
+import { refusalResponse } from "@/lib/ai-spend";
 
 export const maxDuration = 120;
 
@@ -73,6 +74,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ profileId });
   } catch (err) {
     await slot.release().catch(() => {});
+    const refused = refusalResponse(err);
+    if (refused) return refused;
     console.error("Writer build failed:", err);
     return NextResponse.json({ error: "Writer build failed" }, { status: 500 });
   }

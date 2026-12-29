@@ -5,6 +5,7 @@ const create = vi.fn();
 vi.mock("./db", () => ({
   sql: () => (strings: TemplateStringsArray, ...values: unknown[]) => {
     const text = strings.join("?");
+    if (text.includes("INSERT INTO ai_spend_daily")) return Promise.resolve([{ day: "2026-12-28" }]); // room under the daily AI limit
     if (text.includes("SELECT id FROM style_profiles")) return Promise.resolve([]);
     if (text.includes("INSERT INTO style_profiles")) {
       inserts.push(values);
