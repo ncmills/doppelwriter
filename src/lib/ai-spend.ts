@@ -4,8 +4,9 @@
  * ai_spend_daily (so two at once cannot both take the last of the money), and settles to the real
  * cost AFTER it. No room, or the table cannot be read after 6 s of tries: no call.
  *
- * One exception, for the release only: while the table does not exist yet, signed-in work goes on
- * unlimited (as it does today) and visitor calls are refused.
+ * A missing table is made here, once per process, by the approved statement in
+ * migrations/0002_ai_spend_daily.sql (DWNIGHT2). If that cannot be done either, every call refuses
+ * after the same 6 seconds: signed-in and visitor alike. No path makes a call without a limit.
  * Prices per million tokens checked 2026-12-10 (platform.claude.com pricing).
  */
 import type Anthropic from "@anthropic-ai/sdk";
@@ -41,7 +42,10 @@ export interface AiRequest {
   messages: unknown;
 }
 
-/** `visitor`: nobody is signed in. */
+/**
+ * `visitor`: nobody is signed in. Kept so call sites read the same; it no longer changes the
+ * outcome: the limit and the refusal are the same for everyone (DWNIGHT2).
+ */
 export interface AiOptions {
   visitor?: boolean;
 }
@@ -95,6 +99,36 @@ const STORE_PAUSE_MS = 250;
 
 const isMissingTable = (e: unknown): boolean => (e as { code?: unknown } | null)?.code === "42P01";
 
+/**
+ * Runs the approved statement from migrations/0002_ai_spend_daily.sql once per process (a test
+ * checks the text word for word). Callers that arrive together share one run. A failed run is
+ * forgotten, so the next caller tries it again. The statement is a literal: no interpolation, so
+ * the driver sends it as SQL, not as a bound parameter.
+ */
+let tableReady: Promise<void> | null = null;
+export function ensureAiSpendTable(): Promise<void> {
+  if (!tableReady) {
+    tableReady = Promise.resolve(
+      sql()`
+        CREATE TABLE IF NOT EXISTS ai_spend_daily (
+          day    date          NOT NULL,
+          site   text          NOT NULL DEFAULT 'doppelwriter',
+          calls  integer       NOT NULL DEFAULT 0,
+          usd    numeric(12,6) NOT NULL DEFAULT 0,
+          PRIMARY KEY (day, site)
+        )
+      `,
+    ).then(
+      () => undefined,
+      (err) => {
+        tableReady = null;
+        throw err;
+      },
+    );
+  }
+  return tableReady;
+}
+
 async function within<T>(ms: number, work: PromiseLike<T>): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
@@ -110,39 +144,41 @@ async function within<T>(ms: number, work: PromiseLike<T>): Promise<T> {
 }
 
 /**
- * Returns null only when the table does not exist. A try that timed out may still land, which
+ * Retries `op` until it answers or 6 seconds have passed (then AiStoreError). A missing table is
+ * made first (ensureAiSpendTable) and `op` runs again. A try that timed out may still land, which
  * counts that reservation twice: it errs toward refusing, never toward overspending.
  */
-async function withStoreTries<T>(op: () => PromiseLike<T>): Promise<T | null> {
+async function withStoreTries<T>(op: () => PromiseLike<T>): Promise<T> {
   const deadline = Date.now() + STORE_PATIENCE_MS;
   for (;;) {
     try {
       return await within(Math.min(STORE_TRY_MS, deadline - Date.now()), op());
     } catch (err) {
-      if (isMissingTable(err)) return null;
       if (Date.now() + STORE_PAUSE_MS >= deadline) {
         console.error("[ai-spend] table unreadable, refusing", err);
         throw new AiStoreError(err);
+      }
+      if (isMissingTable(err)) {
+        try {
+          await within(Math.min(STORE_TRY_MS, deadline - Date.now()), ensureAiSpendTable());
+          continue; // made: read or reserve again at once
+        } catch (createErr) {
+          console.error("[ai-spend] could not create ai_spend_daily", createErr);
+        }
       }
       await new Promise((r) => setTimeout(r, STORE_PAUSE_MS));
     }
   }
 }
 
-function tableMissing(opts: AiOptions): void {
-  if (opts.visitor) throw new AiStoreError("ai_spend_daily does not exist");
-  console.warn("[ai-spend] ai_spend_daily does not exist: signed-in AI is running with NO daily limit");
-}
-
 /** A look before a route does any work. It reserves nothing: the reservation is the strict gate. */
-export async function assertAiRoom(opts: AiOptions = {}): Promise<void> {
+export async function assertAiRoom(_opts: AiOptions = {}): Promise<void> {
   const rows = await withStoreTries(
     () => sql()`
       SELECT usd FROM ai_spend_daily
       WHERE day = (now() AT TIME ZONE 'UTC')::date AND site = ${SITE}
     `,
   );
-  if (rows === null) return tableMissing(opts);
   if (Number((rows as { usd: unknown }[])[0]?.usd ?? 0) >= DAILY_CEILING_USD) throw new AiLimitError();
 }
 
@@ -153,10 +189,8 @@ export interface AiHold {
   failed(err: unknown): Promise<void>;
 }
 
-const NO_HOLD: AiHold = { settle: async () => {}, failed: async () => {} };
-
 /** Takes the estimate from today's money, or throws an AiRefusal. */
-export async function reserveAiSpend(req: AiRequest, opts: AiOptions = {}): Promise<AiHold> {
+export async function reserveAiSpend(req: AiRequest, _opts: AiOptions = {}): Promise<AiHold> {
   const estimate = estimateUsd(req);
   if (!(estimate <= DAILY_CEILING_USD)) throw new AiLimitError();
 
@@ -171,10 +205,6 @@ export async function reserveAiSpend(req: AiRequest, opts: AiOptions = {}): Prom
       RETURNING day::text AS day
     `,
   );
-  if (rows === null) {
-    tableMissing(opts);
-    return NO_HOLD;
-  }
   const day = (rows as { day: string }[])[0]?.day;
   if (!day) {
     console.warn("[ai-spend] daily limit reached, call refused");
