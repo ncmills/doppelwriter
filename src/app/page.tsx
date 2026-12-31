@@ -18,7 +18,7 @@ const offerings: { title: string; body: string; href: string; cta: string }[] = 
   {
     title: "The Editor",
     body: "Paste a rough draft or start from a brief — refined and streamed in any voice, with word-level tracked changes.",
-    href: "/write",
+    href: "/#demo",
     cta: "Open editor",
   },
   {
@@ -36,7 +36,7 @@ const offerings: { title: string; body: string; href: string; cta: string }[] = 
   {
     title: `${TEMPLATE_COUNT} Templates`,
     body: "Wedding speech, cover letter, newsletter, LinkedIn post — every writing task, in your voice.",
-    href: "/write",
+    href: "/#demo",
     cta: "See templates",
   },
   {
@@ -127,7 +127,7 @@ const footerCols: { title: string; links: { label: string; href: string }[] }[] 
     title: "Product",
     links: [
       { label: "Voice Analyzer", href: "/analyze" },
-      { label: "The Editor", href: "/write" },
+      { label: "The Editor", href: "/#demo" },
       { label: "For Writers", href: "/for" },
       { label: "Pricing", href: "/pricing" },
       { label: "Guides", href: "/blog" },
@@ -142,7 +142,7 @@ const footerCols: { title: string; links: { label: string; href: string }[] }[] 
       { label: "Newsletter", href: "/write/newsletter" },
       { label: "Blog post", href: "/write/blog-post" },
       { label: "LinkedIn post", href: "/write/linkedin-post" },
-      { label: "All templates", href: "/write" },
+      { label: "All templates", href: "/#demo" },
     ],
   },
   {
@@ -188,7 +188,7 @@ export default function LandingPage() {
             </div>
 
             {/* The demo IS the hero — visual/card, right */}
-            <div className="mt-10 lg:mt-0">
+            <div className="mt-10 lg:mt-0" id="demo">
               <LandingDemo />
             </div>
           </div>

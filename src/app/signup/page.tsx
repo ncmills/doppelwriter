@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { signIn } from "next-auth/react";
 import Link from "next/link";
+import Logo from "@/components/Logo";
 import { trackSignup, trackFormError } from "@/lib/analytics";
 
 export default function SignupPage() {
@@ -50,6 +51,9 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen bg-[var(--color-surface)] flex items-center justify-center px-4">
       <div className="bg-[var(--color-surface-raised)] border border-[var(--color-border)] rounded-[2px] p-8 w-full max-w-sm">
+        <Link href="/" aria-label="DoppelWriter — home" className="flex justify-center mb-6 text-[var(--color-fg)]">
+          <Logo className="h-6 w-6 text-[var(--color-fg)]" />
+        </Link>
         <h1 className="text-2xl font-bold text-[var(--color-fg)] mb-6 text-center font-[family-name:var(--font-display)]">
           {showVerify ? "Check Your Email" : "Create Account"}
         </h1>

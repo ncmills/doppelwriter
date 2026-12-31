@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { NextResponse } from "next/server";
-import { isPublicPath } from "@/lib/public-paths";
+import { authDecision } from "@/lib/public-paths";
 
 export default auth((req) => {
   const { pathname } = req.nextUrl;
@@ -20,7 +20,6 @@ export default auth((req) => {
     return NextResponse.redirect(new URL("/write-like/conan-obrien", req.url), 301);
   }
 
-  const isPublic = isPublicPath(pathname);
   const isStatic =
     pathname.startsWith("/_next") || pathname.includes("favicon") ||
     pathname === "/robots.txt" || pathname === "/sitemap.xml" ||
@@ -30,10 +29,11 @@ export default auth((req) => {
     pathname.endsWith(".txt") || // llms.txt + indexnow key files in /public/
     pathname.includes("opengraph-image") || pathname.includes("twitter-image");
 
-  if (isStatic || isPublic) return NextResponse.next();
+  if (isStatic) return NextResponse.next();
 
-  if (!req.auth) {
-    return NextResponse.redirect(new URL("/login", req.url));
+  const decision = authDecision(pathname, !!req.auth);
+  if (decision.kind === "redirect") {
+    return NextResponse.redirect(new URL(decision.to, req.url));
   }
 
   return NextResponse.next();

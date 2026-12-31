@@ -54,3 +54,30 @@ export const publicPaths = [
 export function isPublicPath(pathname: string): boolean {
   return publicPaths.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
+
+// Real pages that need a session. Every other non-public page address is
+// unknown: the middleware lets it through so the app's own 404 answers.
+const protectedPagePaths = ["/home", "/onboarding", "/settings", "/create", "/merge", "/profile"];
+
+function isProtectedPagePath(pathname: string): boolean {
+  return protectedPagePaths.some((p) => pathname === p || pathname.startsWith(p + "/"));
+}
+
+export type AuthDecision = { kind: "next" } | { kind: "redirect"; to: string };
+
+/**
+ * What the auth middleware does with a request. Static files are handled before
+ * this is called. /api/* keeps its old rule: anything not public needs a session.
+ */
+export function authDecision(pathname: string, signedIn: boolean): AuthDecision {
+  // /demo is not a page: the homepage has the demo.
+  if (pathname === "/demo") return { kind: "redirect", to: "/#demo" };
+  // /write needs a session; signed-out visitors go to the homepage demo instead.
+  if (pathname === "/write" && !signedIn) return { kind: "redirect", to: "/#demo" };
+  if (isPublicPath(pathname)) return { kind: "next" };
+  const needsSession = pathname.startsWith("/api/") || isProtectedPagePath(pathname);
+  // An unknown page address is not a login case: let the app return its 404.
+  if (!needsSession) return { kind: "next" };
+  if (!signedIn) return { kind: "redirect", to: "/login" };
+  return { kind: "next" };
+}
